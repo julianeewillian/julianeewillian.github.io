@@ -37,7 +37,7 @@ window.CASAMENTO = {
 
   /* URL do Google Apps Script (passo 3 do Guia).
      Enquanto estiver vazio, o site funciona em MODO DEMONSTRAÇÃO. */
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbwB5Y8uXmDaaFQCUTRspH2meWV1Lf1HbCUpipRYITdTvaSFpUT9LRwYj__Wgw1xHKyICA/exec",
 
   /* WhatsApp dos noivos para dúvidas (só números, com DDI 55 e DDD). Ex.: "5531999999999" */
   whatsapp: "5531984340468",   // Willian (noivo)

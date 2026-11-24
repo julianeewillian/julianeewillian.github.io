@@ -303,7 +303,7 @@ section.alt{background:var(--paper);border-top:1px solid var(--line);border-bott
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:36px;box-shadow:var(--shadow)}
 @media (max-width:600px){.card{padding:26px 20px}}
 label{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;font-weight:400}
-input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--ivory);border-radius:12px;padding:12px 14px;font:inherit;font-weight:400;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input[type=text],input[type=tel],input[type=email],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--ivory);border-radius:12px;padding:12px 14px;font:inherit;font-weight:400;color:var(--ink);transition:border-color .2s,box-shadow .2s}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(28,43,90,.14)}
 textarea{min-height:90px;resize:vertical}
 .code-input{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:var(--serif)!important;font-size:1.5rem!important}
@@ -546,7 +546,17 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
       <p class="small" id="cardInstall" style="margin-top:2px"></p>
       <div class="brands"><span>VISA</span><span>MASTERCARD</span><span>ELO</span><span>AMEX</span><span>HIPERCARD</span></div>
       <a class="btn" id="cardBtn" target="_blank" rel="noopener" style="width:100%">🔒 Pagar com cartão</a>
-      <a class="btn" id="cardWa" target="_blank" rel="noopener" style="width:100%;background:#1f8f4e">💬 Pedir link no WhatsApp</a>
+      <div id="cardReq" class="hidden">
+        <p class="small" style="margin-top:10px">Peça o link de pagamento aqui mesmo: ele chega no seu <b>WhatsApp</b> e no seu <b>e-mail</b>, sem você precisar mandar mensagem para ninguém.</p>
+        <label for="crName">Seu nome</label>
+        <input type="text" id="crName" maxlength="80" autocomplete="name">
+        <label for="crWa">WhatsApp (com DDD)</label>
+        <input type="tel" id="crWa" maxlength="20" placeholder="(31) 9 9999-9999" autocomplete="tel">
+        <label for="crMail">E-mail</label>
+        <input type="email" id="crMail" maxlength="100" placeholder="voce@email.com" autocomplete="email">
+        <button class="btn" id="crSend" type="button" style="width:100%;margin-top:14px">💳 Quero receber o link</button>
+      </div>
+      <div class="msg" id="crMsg"></div>
       <p class="small" id="cardOff" style="margin-top:12px"></p>
       <p class="small" id="cardSafe" style="margin-top:12px">Você será levado a uma página segura (https) para digitar os dados do cartão. Depois volte aqui e envie seu cartão aos noivos.</p>
     </div>
@@ -991,27 +1001,75 @@ function openGift(g){
   const linksValidos = !criado || isNaN(criado) ? false : (Date.now() - criado.getTime()) < (Number(C.validadeLinkDias)||30)*864e5;
   const porValor = linksValidos ? ((C.linksCartao||{})[g.id] || (C.linksCartaoPorValor||{})[String(g.valor)] || "") : "";
   const link = linksValidos ? (g.linkCartao || porValor || (g.livre ? "" : C.linkCartaoPadrao)) : "";
-  const cb=$("#cardBtn"), cw=$("#cardWa");
+  const cb=$("#cardBtn"), req=$("#cardReq");
   const np = Number(C.maxParcelas)||1;
   const acr = Number(C.acrescimoCartao)||0;
   const precoCartao = acr>0 ? Math.ceil(g.valor*(1+acr/100)*100)/100 : g.valor;
+  g._precoCartao = precoCartao;
   $("#cardPrice").textContent = `${brl(precoCartao)} no cartão`;
   $("#cardInstall").innerHTML = (np>1 ? `à vista ou em até <b>${np}x de ${brl(Math.ceil(precoCartao/np*100)/100)}</b> sem juros` : "à vista") + (C.textoParcelamento?`<br>${esc(C.textoParcelamento)}`:"") + (C.empresaCartao?`<br><span style="opacity:.75">Pagamento seguro pelo ${esc(C.empresaCartao)}${acr>0?" · já inclui a taxa do cartão":""}</span>`:"");
-  if(link){ cb.href=link; cb.classList.remove("hidden"); cw.classList.add("hidden"); $("#cardOff").textContent=""; $("#cardSafe").textContent="Você será levado a uma página segura (https) para digitar os dados do cartão. Depois volte aqui e envie seu cartão aos noivos."; }
+  hideMsg($("#crMsg")); stopPedidoPoll();
+  if(link){ showCardLink(link); }
   else {
     cb.removeAttribute("href"); cb.classList.add("hidden");
-    if(C.whatsapp && !g.livre){
-      const txt=`Oi, ${C.noivo}! Quero dar o presente "${g.nome}" (${brl(precoCartao)} no cartão). Pode me mandar o link de pagamento do ${C.empresaCartao||"cartão"}?`;
-      cw.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`; cw.classList.remove("hidden");
-      $("#cardOff").textContent=`Toque no botão e mande a mensagem que já vem pronta: o ${C.noivo} responde com um link seguro do ${C.empresaCartao||"cartão"} no valor certinho.`;
-      $("#cardSafe").textContent="No link você digita os dados do cartão numa página segura (https), nunca aqui no site. Depois de pagar, volte aqui e envie seu cartão aos noivos.";
-    } else { cw.classList.add("hidden"); $("#cardOff").textContent = g.livre ? "Para valor livre, use o Pix (dá para pagar Pix com cartão de crédito no app de muitos bancos)." : "O pagamento com cartão para este presente ainda não foi configurado. Use o Pix ou fale com os noivos."; $("#cardSafe").textContent=""; }
+    if(!g.livre){
+      req.classList.remove("hidden");
+      $("#crName").value = $("#crName").value || (currentGuest ? currentGuest.nome : "");
+      $("#cardOff").textContent="";
+      $("#cardSafe").textContent="O link é do PicPay: você digita os dados do cartão na página segura deles (https), nunca aqui no site. Depois de pagar, volte aqui e envie seu cartão aos noivos.";
+      const ped = (store.get("pedidos_cartao",{}))[g.id];
+      if(ped){ req.classList.add("hidden"); pedidoFeito(ped); }
+    } else { req.classList.add("hidden"); $("#cardOff").textContent = "Para valor livre, use o Pix (dá para pagar Pix com cartão de crédito no app de muitos bancos)."; $("#cardSafe").textContent=""; }
   }
   setTab("pix"); hideMsg($("#gMsgBox")); resetThanks();
   if(currentGuest) $("#gName").value = currentGuest.nome;
   $("#giftModal").classList.add("open"); document.body.style.overflow="hidden";
 }
-function closeModal(){ $("#giftModal").classList.remove("open"); document.body.style.overflow=""; }
+function closeModal(){ $("#giftModal").classList.remove("open"); document.body.style.overflow=""; stopPedidoPoll(); }
+
+/* ---------- Pedido do link do cartão (o convidado não precisa mandar mensagem) ---------- */
+let pedidoTimer = null;
+function stopPedidoPoll(){ if(pedidoTimer){ clearInterval(pedidoTimer); pedidoTimer=null; } }
+function showCardLink(link){
+  const cb=$("#cardBtn"); cb.href=link; cb.classList.remove("hidden"); $("#cardReq").classList.add("hidden");
+  $("#cardOff").textContent="";
+  $("#cardSafe").textContent="Você será levado a uma página segura (https) do PicPay para digitar os dados do cartão. Depois volte aqui e envie seu cartão aos noivos.";
+}
+function pedidoFeito(ped){
+  const onde = [ped.whatsapp?"WhatsApp":"", ped.email?"e-mail":""].filter(Boolean).join(" e no seu ");
+  showMsg($("#crMsg"),"ok",`💌 Pedido feito! O link do PicPay chega no seu ${onde} em breve, e também aparece aqui quando estiver pronto. Pode fechar esta janela tranquilo.<br><span style="opacity:.75">Pedido ${esc(ped.id)}</span> · <a href="#" id="crNovo">fazer outro pedido</a>`);
+  $("#crNovo").addEventListener("click",ev=>{ ev.preventDefault(); const m=store.get("pedidos_cartao",{}); delete m[currentGift.id]; store.set("pedidos_cartao",m); stopPedidoPoll(); hideMsg($("#crMsg")); $("#cardReq").classList.remove("hidden"); });
+  if(DEMO) return;
+  const check = async ()=>{
+    try{
+      const r = await apiGet({action:"pedido",id:ped.id});
+      if(r && r.status==="pronto" && /^https:\/\//i.test(r.link||"")){
+        stopPedidoPoll(); showCardLink(r.link);
+        showMsg($("#crMsg"),"ok","🎉 Seu link chegou! Toque em <b>Pagar com cartão</b>. Ele também foi enviado para você.");
+      } else if(r && r.status==="nao_encontrado"){ stopPedidoPoll(); }
+    }catch(e){}
+  };
+  check(); stopPedidoPoll(); pedidoTimer = setInterval(check, 20000);
+}
+$("#crSend").addEventListener("click", async e=>{
+  const btn=e.currentTarget, g=currentGift; if(!g) return;
+  const nome=$("#crName").value.trim(), wa=$("#crWa").value.replace(/\D/g,""), email=$("#crMail").value.trim();
+  const box=$("#crMsg");
+  if(!nome) return showMsg(box,"err","Escreva seu nome.");
+  if(!wa && !email) return showMsg(box,"err","Informe seu WhatsApp ou seu e-mail (de preferência os dois) para receber o link.");
+  if(wa && (wa.length<10 || wa.length>13)) return showMsg(box,"err","Confira o WhatsApp, com DDD.");
+  if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showMsg(box,"err","Confira o e-mail.");
+  busy(btn,true);
+  try{
+    const data={tipo:"pedidoCartao",id:g.id,presente:g.nome,valor:g._precoCartao,nome,whatsapp:wa,email};
+    const r = DEMO ? {ok:true,pedido:"DEMO"+Math.random().toString(36).slice(2,4).toUpperCase()} : await apiPost(data);
+    if(!r || !r.ok) throw new Error((r&&r.erro)||"Não deu certo agora. Tente de novo em instantes.");
+    const ped={id:r.pedido,whatsapp:!!wa,email:!!email};
+    const m=store.get("pedidos_cartao",{}); m[g.id]=ped; store.set("pedidos_cartao",m);
+    $("#cardReq").classList.add("hidden"); pedidoFeito(ped);
+  }catch(err){ showMsg(box,"err",esc(err.message)); }
+  finally{ busy(btn,false); }
+});
 $("#giftModal").addEventListener("click",e=>{ if(e.target.id==="giftModal"||e.target.closest("[data-close]")) closeModal(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeModal(); $("#lightbox").classList.remove("open"); } });
 $("#copyPix").addEventListener("click",async()=>{

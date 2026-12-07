@@ -9,18 +9,23 @@
    3) Implante como "App da Web" (acesso: Qualquer pessoa).
    ===================================================================== */
 
-const PRAZO_RSVP = new Date('2027-03-03T23:59:59-03:00');
+const PRAZO_RSVP = new Date('2027-03-14T23:59:59-03:00');  // depois disso o RSVP fecha
 const LIMITE_POR_PRESENTE = 3;  // depois de informado 3 vezes, o presente some da lista do site
 const MODERAR_RECADOS = false;  // false = o recado aparece na hora no site (true = só depois de marcar "Aprovado")
-const URL_DO_SITE = 'https://julianeewillian.github.io/';  // endereço do site (usado para gerar os links dos convites)
+const URL_DO_SITE = 'https://julianeewillian.com.br/';  // endereço do site (usado para gerar os links dos convites)
+const EMAIL_AVISOS = '';        // e-mail que recebe os pedidos de link do cartão (vazio = o Gmail dono da planilha)
+const NOME_NOIVO = 'Willian';   // quem assina a mensagem com o link do cartão
 
 const ABA = {
   convidados: 'Convidados',
   respostas: 'Respostas',
   presentes: 'Presentes',
   recados: 'Recados',
-  painel: 'Painel'
+  painel: 'Painel',
+  pedidos: 'Pedidos de cartão'
 };
+/* Colunas da aba "Pedidos de cartão" */
+const PED = { data: 1, pedido: 2, presente: 3, valor: 4, nome: 5, whatsapp: 6, email: 7, link: 8, status: 9, enviarWa: 10, idPresente: 11 };
 
 /* ------------------------------------------------------------------ */
 /*  Rotas                                                              */
@@ -31,6 +36,7 @@ function doGet(e) {
     if (p.action === 'lookup') return json(buscarConvite_(p.codigo));
     if (p.action === 'recados') return json(listarRecados_());
     if (p.action === 'presentes') return json(contarPresentes_());
+    if (p.action === 'pedido') return json(statusPedido_(p.id));
     return json({ ok: true, status: 'API do casamento funcionando 💍' });
   } catch (err) {
     return json({ ok: false, erro: 'Erro no servidor: ' + err.message });
@@ -45,6 +51,7 @@ function doPost(e) {
     if (d.tipo === 'rsvp') return json(salvarRsvp_(d));
     if (d.tipo === 'presente') return json(salvarPresente_(d));
     if (d.tipo === 'recado') return json(salvarRecado_(d));
+    if (d.tipo === 'pedidoCartao') return json(salvarPedidoCartao_(d));
     return json({ ok: false, erro: 'Tipo inválido.' });
   } catch (err) {
     return json({ ok: false, erro: 'Erro no servidor: ' + err.message });
@@ -142,6 +149,157 @@ function listarRecados_() {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Pedidos de link do cartão (o "robô")                               */
+/*  1. O convidado pede no site → linha nova na aba + e-mail para vocês */
+/*  2. Vocês colam o link do PicPay na coluna "Link do PicPay"          */
+/*  3. A planilha manda o link por e-mail ao convidado e cria o botão   */
+/*     "Enviar no WhatsApp" com a mensagem pronta para ele              */
+/* ------------------------------------------------------------------ */
+function salvarPedidoCartao_(d) {
+  const nome = limpa_(d.nome, 80);
+  const email = limpa_(d.email, 100).toLowerCase();
+  const wa = String(d.whatsapp || '').replace(/\D/g, '').slice(0, 15);
+  const valor = Number(d.valor) || 0;
+  if (!nome) return { ok: false, erro: 'Escreva seu nome.' };
+  if (!email && !wa) return { ok: false, erro: 'Informe seu WhatsApp ou seu e-mail para receber o link.' };
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, erro: 'Confira o e-mail.' };
+  if (wa && (wa.length < 10 || wa.length > 13)) return { ok: false, erro: 'Confira o WhatsApp, com DDD.' };
+  if (valor <= 0) return { ok: false, erro: 'Valor inválido.' };
+
+  const sh = abaPedidos_();
+  const usados = new Set(sh.getLastRow() > 1 ? sh.getRange(2, PED.pedido, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : []);
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let id; do { id = ''; for (let k = 0; k < 6; k++) id += chars[Math.floor(Math.random() * chars.length)]; } while (usados.has(id));
+
+  sh.appendRow([new Date(), id, limpa_(d.presente, 100), valor, nome, wa ? formataTel_(wa) : '', email, '', '⏳ aguardando link', '', limpa_(d.id, 30)]);
+
+  // Aviso para os noivos
+  try {
+    const para = EMAIL_AVISOS || Session.getEffectiveUser().getEmail();
+    const url = SpreadsheetApp.getActiveSpreadsheet().getUrl() + '#gid=' + sh.getSheetId();
+    const valorTxt = 'R$ ' + valor.toFixed(2).replace('.', ',');
+    MailApp.sendEmail({
+      to: para,
+      subject: '💳 Pedido de link: ' + limpa_(d.presente, 100) + ' (' + valorTxt + ')',
+      htmlBody: '<p><b>' + esc_(nome) + '</b> quer dar o presente <b>' + esc_(limpa_(d.presente, 100)) + '</b> no cartão.</p>' +
+        '<p>Valor do link no PicPay: <b>' + valorTxt + '</b> (até 6x sem juros)<br>' +
+        'WhatsApp: ' + (wa ? formataTel_(wa) : '—') + '<br>E-mail: ' + (email || '—') + '<br>Pedido: ' + id + '</p>' +
+        '<p>1. Crie o link no PicPay com esse valor.<br>2. Cole o link na aba <b>Pedidos de cartão</b>, coluna <b>Link do PicPay</b>, na linha do pedido ' + id + '.<br>' +
+        '3. Pronto: o convidado recebe por e-mail e aparece o botão <b>📲 Enviar no WhatsApp</b> na mesma linha.</p>' +
+        '<p><a href="' + url + '">Abrir a planilha</a></p>'
+    });
+  } catch (err) { console.error('Falha ao enviar o aviso do pedido: ' + err.message); /* o pedido fica salvo mesmo se o e-mail falhar */ }
+  return { ok: true, pedido: id };
+}
+
+/* O site consulta se o link já foi colado */
+function statusPedido_(id) {
+  const cod = String(id || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!cod) return { ok: false };
+  const sh = abaPedidos_(), last = sh.getLastRow();
+  if (last < 2) return { ok: true, status: 'nao_encontrado' };
+  const v = sh.getRange(2, 1, last - 1, PED.idPresente).getValues();
+  for (let i = v.length - 1; i >= 0; i--) {
+    if (String(v[i][PED.pedido - 1]) === cod) {
+      const link = String(v[i][PED.link - 1] || '').trim();
+      return /^https:\/\//i.test(link) ? { ok: true, status: 'pronto', link: link } : { ok: true, status: 'aguardando' };
+    }
+  }
+  return { ok: true, status: 'nao_encontrado' };
+}
+
+/* Gatilho instalável: roda quando vocês colam o link na planilha */
+function aoEditar(e) {
+  if (!e || !e.range) return;
+  const sh = e.range.getSheet();
+  if (sh.getName() !== ABA.pedidos) return;
+  const r0 = e.range.getRow(), c0 = e.range.getColumn(), nr = e.range.getNumRows(), nc = e.range.getNumColumns();
+  if (c0 > PED.link || c0 + nc - 1 < PED.link) return;
+  for (let r = Math.max(r0, 2); r < r0 + nr; r++) enviarLink_(sh, r);
+}
+
+/* Também dá para reenviar pelo menu, para a linha selecionada */
+function reenviarLinkSelecionado() {
+  const sh = SpreadsheetApp.getActiveSheet();
+  if (sh.getName() !== ABA.pedidos) { SpreadsheetApp.getUi().alert('Abra a aba "' + ABA.pedidos + '" e clique na linha do pedido.'); return; }
+  enviarLink_(sh, sh.getActiveCell().getRow(), true);
+}
+
+function enviarLink_(sh, row, forcar) {
+  if (row < 2) return;
+  const v = sh.getRange(row, 1, 1, PED.idPresente).getValues()[0];
+  const link = String(v[PED.link - 1] || '').trim();
+  if (!/^https:\/\//i.test(link)) { if (link) sh.getRange(row, PED.status).setValue('⚠️ o link precisa começar com https://'); return; }
+  const nome = String(v[PED.nome - 1]), primeiro = nome.split(' ')[0];
+  const presente = String(v[PED.presente - 1]);
+  const valorTxt = 'R$ ' + Number(v[PED.valor - 1]).toFixed(2).replace('.', ',');
+  const email = String(v[PED.email - 1] || '').trim();
+  const wa = String(v[PED.whatsapp - 1] || '').replace(/\D/g, '');
+  const status = [];
+
+  const texto = 'Oi, ' + primeiro + '! Aqui é o ' + NOME_NOIVO + ' 💍 Muito obrigado pelo carinho! ' +
+    'Este é o link seguro do PicPay para o presente "' + presente + '" (' + valorTxt + ', em até 6x sem juros): ' + link +
+    ' Depois de pagar, volte ao site e toque em "Sim, já paguei" para mandar seu cartão para a gente: ' + (URL_DO_SITE || '');
+
+  if (email) {
+    try {
+      MailApp.sendEmail({
+        to: email,
+        subject: 'Seu link para o presente da Juliane & Willian 💍',
+        htmlBody: '<div style="font-family:Georgia,serif;color:#1C2B5A;font-size:16px;line-height:1.5">' +
+          '<p>Oi, ' + esc_(primeiro) + '!</p><p>Muito obrigado pelo carinho! Aqui está o link seguro do PicPay para o presente <b>' + esc_(presente) + '</b>:</p>' +
+          '<p style="margin:22px 0"><a href="' + link + '" style="background:#1C2B5A;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none">🔒 Pagar ' + valorTxt + ' no cartão</a></p>' +
+          '<p style="font-size:14px;color:#555">Dá para parcelar em até 6x sem juros. Os dados do cartão são digitados na página do PicPay.</p>' +
+          '<p>Depois de pagar, volte ao <a href="' + (URL_DO_SITE || '#') + '#presentes">site</a> e toque em <b>Sim, já paguei</b> para nos mandar seu cartão. 💌</p>' +
+          '<p>Com carinho,<br>Juliane &amp; Willian</p></div>'
+      });
+      status.push('✉️ e-mail enviado');
+    } catch (err) { console.error('Falha ao enviar o e-mail com o link: ' + err.message); status.push('⚠️ e-mail não enviado (' + err.message + ')'); }
+  }
+  if (wa) {
+    const num = wa.length <= 11 ? '55' + wa : wa;
+    // api.whatsapp.com (e não wa.me) para os emojis chegarem certinhos
+    const url = 'https://api.whatsapp.com/send?phone=' + num + '&text=' + encodeURIComponent(texto);
+    sh.getRange(row, PED.enviarWa).setRichTextValue(SpreadsheetApp.newRichTextValue().setText('📲 Enviar no WhatsApp').setLinkUrl(url).build());
+    status.push('📲 toque em "Enviar no WhatsApp"');
+  }
+  sh.getRange(row, PED.status).setValue(status.join(' · ') || 'link salvo (aparece no site)');
+}
+
+function abaPedidos_() {
+  const sh = aba_(ABA.pedidos);
+  if (sh.getLastRow() < 1) {
+    const h = ['Data', 'Pedido', 'Presente', 'Valor no cartão (R$)', 'Nome', 'WhatsApp', 'E-mail', 'Link do PicPay (cole aqui)', 'Situação', 'WhatsApp do convidado', '(id do presente)'];
+    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#1C2B5A').setFontColor('#ffffff');
+    sh.getRange(1, PED.link).setBackground('#8A3343');
+    sh.setFrozenRows(1);
+    sh.getRange('D:D').setNumberFormat('R$ #,##0.00');
+    sh.setColumnWidth(PED.presente, 220); sh.setColumnWidth(PED.link, 300); sh.setColumnWidth(PED.status, 230); sh.setColumnWidth(PED.enviarWa, 170);
+    sh.getRange(1, PED.link).setNote('Crie o link no PicPay com o valor da coluna D e cole aqui. A planilha manda o link por e-mail ao convidado e cria o botão de WhatsApp ao lado.');
+  }
+  return sh;
+}
+
+/* Rode UMA vez (menu 💍 Casamento): cria a aba e liga o envio automático dos links */
+function ativarPedidosCartao() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  abaPedidos_();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'aoEditar').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('aoEditar').forSpreadsheet(ss).onEdit().create();
+  ss.toast('Pedidos de cartão ativados! Os links colados na aba "' + ABA.pedidos + '" são enviados sozinhos.', '💍 Pronto', 8);
+}
+
+function formataTel_(d) {
+  d = String(d).replace(/\D/g, '');
+  if (d.length === 13 && d.indexOf('55') === 0) d = d.slice(2);
+  if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+  return d;
+}
+
+function esc_(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ------------------------------------------------------------------ */
 /*  Auxiliares                                                         */
 /* ------------------------------------------------------------------ */
 /* "Carlos Silva; Ana Silva; Pedro Silva (criança)" → lista de pessoas */
@@ -212,6 +370,9 @@ function json(o) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('💍 Casamento')
     .addItem('Gerar códigos e links dos convites', 'gerarCodigos')
+    .addItem('Ativar pedidos de link do cartão (uma vez)', 'ativarPedidosCartao')
+    .addItem('Reenviar link do pedido selecionado', 'reenviarLinkSelecionado')
+    .addItem('Refazer o painel de totais', 'montarPainel')
     .addSeparator()
     .addItem('Configurar planilha (só na primeira vez)', 'configurarPlanilha')
     .addToUi();
@@ -261,6 +422,28 @@ function configurarPlanilha() {
     rec.setColumnWidth(3, 420);
   }
 
+  montarPainel();
+
+  gerarCodigos();
+  ativarPedidosCartao();
+  SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(conv);
+  onOpen();
+  SpreadsheetApp.getActive().toast('Planilha configurada! Agora implante como App da Web.', '💍 Pronto', 8);
+}
+
+/* Planilha em português usa ";" entre os argumentos das fórmulas; em inglês, ",". */
+function fml_(f) {
+  const loc = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale() || '';
+  if (/^en/i.test(loc)) return f;
+  let out = '', aspas = false;
+  for (const ch of f) { if (ch === '"') aspas = !aspas; out += (!aspas && ch === ',') ? ';' : ch; }
+  return out;
+}
+
+/* Monta (ou refaz) a aba Painel com os totais. As fórmulas vão por setFormulas,
+   que entende vírgula como separador mesmo com a planilha em português. */
+function montarPainel() {
+  abaPedidos_();
   const pn = aba_(ABA.painel);
   pn.clear();
   pn.getRange('A1').setValue('Painel do casamento 💍').setFontSize(16).setFontWeight('bold');
@@ -272,21 +455,17 @@ function configurarPlanilha() {
     ['✅ Pessoas confirmadas', '=SUMIF(Respostas!D2:D,"Sim",Respostas!I2:I)'],
     ['   adultos', '=SUMIF(Respostas!D2:D,"Sim",Respostas!H2:H)'],
     ['   crianças até 8 anos', '=SUMIF(Respostas!D2:D,"Sim",Respostas!G2:G)'],
-    ['⏳ Pessoas ainda sem resposta', '=B3-SUMPRODUCT((LEN(TRIM(Convidados!C2:C))>0)*(Convidados!G2:G<>"⏳ aguardando")*(LEN(Convidados!C2:C)-LEN(SUBSTITUTE(Convidados!C2:C,";",""))+1))'],
+    ['⏳ Pessoas ainda sem resposta', '=SUMPRODUCT((LEN(TRIM(Convidados!C2:C))>0)*(COUNTIF(Respostas!B2:B,Convidados!A2:A)=0)*(LEN(Convidados!C2:C)-LEN(SUBSTITUTE(Convidados!C2:C,";",""))+1))'],
     ['❌ Convites que não irão', '=COUNTIF(Respostas!D2:D,"Não")'],
     ['🎁 Presentes informados', '=COUNTA(Presentes!B2:B)'],
     ['🎁 Total informado (R$)', '=SUM(Presentes!C2:C)'],
-    ['💌 Recados aguardando aprovação', '=COUNTIFS(Recados!C2:C,"<>",Recados!D2:D,FALSE)']
+    ['💳 Pedidos de cartão aguardando link', '=COUNTIF(\'Pedidos de cartão\'!I2:I,"⏳ aguardando link")']
   ];
-  pn.getRange(2, 1, linhas.length, 2).setValues(linhas);
+  pn.getRange(2, 1, linhas.length, 1).setValues(linhas.map(l => [l[0]]));
+  pn.getRange(2, 2, linhas.length, 1).setFormulas(linhas.map(l => [fml_(l[1])]));
   pn.getRange('B12').setNumberFormat('R$ #,##0.00');
   pn.getRange('A2:A13').setFontWeight('bold');
   pn.setColumnWidth(1, 300);
-
-  gerarCodigos();
-  SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(conv);
-  onOpen();
-  SpreadsheetApp.getActive().toast('Planilha configurada! Agora implante como App da Web.', '💍 Pronto', 8);
 }
 
 /* Preenche códigos aleatórios para quem estiver sem código e
@@ -311,13 +490,18 @@ function gerarCodigos() {
     const link = base + '?convite=' + normCodigo_(r[0]) + '#rsvp';
     r[4] = link;
     r[5] = 'Olá, ' + String(r[1]).trim() + '! 💍 Juliane e Willian vão se casar em 03/04/2027 e você é nosso convidado especial. ' +
-           'Veja o convite e confirme sua presença até 03/03/2027 neste link: ' + link + '  (seu código: ' + normCodigo_(r[0]) + ')';
+           'Veja o convite e confirme sua presença até 14/03/2027 neste link: ' + link + '  (seu código: ' + normCodigo_(r[0]) + ')';
     r[6] = ''; // preenchido pela fórmula abaixo
   });
   rng.setValues(v);
   // Coluna "Respondeu?" com fórmula
   const f = [];
-  for (let i = 2; i <= last; i++) f.push(['=IF(A' + i + '="","",IFERROR(INDEX(Respostas!D:D,MATCH(A' + i + ',Respostas!B:B,0)),"⏳ aguardando"))']);
+  for (let i = 2; i <= last; i++) f.push([fml_('=IF(A' + i + '="","",IFERROR(INDEX(Respostas!D:D,MATCH(A' + i + ',Respostas!B:B,0)),"⏳ aguardando"))')]);
   sh.getRange(2, 7, last - 1, 1).setFormulas(f);
   SpreadsheetApp.getActive().toast('Códigos, links e mensagens gerados na aba Convidados.', '💍 Pronto', 6);
+}
+
+/* Rode para liberar o envio de e-mails (pede a permissão 'Enviar e-mail como você') */
+function autorizarEmail() {
+  Logger.log('E-mails restantes hoje: ' + MailApp.getRemainingDailyQuota());
 }

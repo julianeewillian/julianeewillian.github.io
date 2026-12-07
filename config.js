@@ -32,8 +32,8 @@ window.CASAMENTO = {
   frase: "Com a bênção de Deus e de nossos pais, temos a alegria de convidar você para celebrar o nosso casamento.",
 
   /* Endereço público do site (preencha depois de publicar).
-     Ex.: "https://julianeewillian.github.io"  — usado no QR code e nos links. */
-  urlSite: "https://julianeewillian.github.io/",
+     Ex.: "https://julianeewillian.com.br"  — usado no QR code e nos links. */
+  urlSite: "https://julianeewillian.com.br/",
 
   /* URL do Google Apps Script (passo 3 do Guia).
      Enquanto estiver vazio, o site funciona em MODO DEMONSTRAÇÃO. */

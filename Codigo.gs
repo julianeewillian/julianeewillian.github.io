@@ -289,6 +289,58 @@ function ativarPedidosCartao() {
   ss.toast('Pedidos de cartão ativados! Os links colados na aba "' + ABA.pedidos + '" são enviados sozinhos.', '💍 Pronto', 8);
 }
 
+/* ------------------------------------------------------------------ */
+/*  Aviso automático 2x por dia (8h e 18h) dos pedidos sem link        */
+/*  Roda nos servidores do Google — funciona com o computador desligado */
+/* ------------------------------------------------------------------ */
+function avisarPedidosPendentes() {
+  const sh = abaPedidos_(), last = sh.getLastRow();
+  if (last < 2) return;
+  const v = sh.getRange(2, 1, last - 1, PED.idPresente).getValues();
+  const agora = new Date();
+  const pend = v.filter(r => String(r[PED.nome - 1]).trim() && !String(r[PED.link - 1]).trim());
+  if (!pend.length) return; // sem pendências, sem e-mail
+
+  const tz = Session.getScriptTimeZone();
+  const linhas = pend.map(r => {
+    const data = r[PED.data - 1] instanceof Date ? r[PED.data - 1] : null;
+    const horas = data ? Math.floor((agora - data) / 36e5) : 0;
+    const valorTxt = 'R$ ' + Number(r[PED.valor - 1]).toFixed(2).replace('.', ',');
+    return '<tr' + (horas >= 24 ? ' style="background:#FBEAEA"' : '') + '>' +
+      '<td style="padding:6px 10px">' + esc_(r[PED.nome - 1]) + '</td>' +
+      '<td style="padding:6px 10px">' + esc_(r[PED.presente - 1]) + '</td>' +
+      '<td style="padding:6px 10px;white-space:nowrap"><b>' + valorTxt + '</b></td>' +
+      '<td style="padding:6px 10px">' + esc_(r[PED.pedido - 1]) + '</td>' +
+      '<td style="padding:6px 10px;white-space:nowrap">' + (data ? Utilities.formatDate(data, tz, 'dd/MM HH:mm') : '') +
+      (horas >= 24 ? ' ⚠️ há ' + Math.floor(horas / 24) + ' dia(s)' : '') + '</td></tr>';
+  }).join('');
+
+  const para = EMAIL_AVISOS || Session.getEffectiveUser().getEmail();
+  const url = SpreadsheetApp.getActiveSpreadsheet().getUrl() + '#gid=' + sh.getSheetId();
+  MailApp.sendEmail({
+    to: para,
+    subject: '💳 ' + pend.length + (pend.length > 1 ? ' pedidos aguardando' : ' pedido aguardando') + ' link do PicPay',
+    htmlBody: '<div style="font-family:Arial,sans-serif;color:#1C2B5A;font-size:15px">' +
+      '<p>Estes convidados estão esperando o link para pagar o presente no cartão:</p>' +
+      '<table style="border-collapse:collapse;font-size:14px" border="1" bordercolor="#ddd">' +
+      '<tr style="background:#1C2B5A;color:#fff"><th style="padding:6px 10px">Convidado</th><th style="padding:6px 10px">Presente</th>' +
+      '<th style="padding:6px 10px">Valor do link</th><th style="padding:6px 10px">Pedido</th><th style="padding:6px 10px">Pedido em</th></tr>' +
+      linhas + '</table>' +
+      '<p>1. Crie o link no PicPay com o valor indicado (até 6x, recebimento em 31 dias).<br>' +
+      '2. Cole na coluna <b>Link do PicPay</b> da aba <b>Pedidos de cartão</b>, na linha do pedido.<br>' +
+      '3. O e-mail e o botão de WhatsApp para o convidado são gerados sozinhos.</p>' +
+      '<p><a href="' + url + '">Abrir a aba Pedidos de cartão</a></p></div>'
+  });
+}
+
+/* Rode UMA vez (menu 💍 Casamento): liga o aviso das 8h e das 18h */
+function ativarAvisoDiario() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisarPedidosPendentes').forEach(t => ScriptApp.deleteTrigger(t));
+  [8, 18].forEach(h => ScriptApp.newTrigger('avisarPedidosPendentes').timeBased().atHour(h).everyDays(1).inTimezone('America/Sao_Paulo').create());
+  try { SpreadsheetApp.getActiveSpreadsheet().toast('Aviso ligado: todo dia entre 8h e 9h e entre 18h e 19h, se houver pedido sem link, chega um e-mail.', '💍 Pronto', 8); } catch (e) {}
+  return 'Aviso diário ativado';
+}
+
 function formataTel_(d) {
   d = String(d).replace(/\D/g, '');
   if (d.length === 13 && d.indexOf('55') === 0) d = d.slice(2);
@@ -372,6 +424,8 @@ function onOpen() {
     .addItem('Gerar códigos e links dos convites', 'gerarCodigos')
     .addItem('Ativar pedidos de link do cartão (uma vez)', 'ativarPedidosCartao')
     .addItem('Reenviar link do pedido selecionado', 'reenviarLinkSelecionado')
+    .addItem('Ativar aviso diário de pedidos sem link (uma vez)', 'ativarAvisoDiario')
+    .addItem('Ver agora os pedidos sem link (manda e-mail)', 'avisarPedidosPendentes')
     .addItem('Refazer o painel de totais', 'montarPainel')
     .addSeparator()
     .addItem('Configurar planilha (só na primeira vez)', 'configurarPlanilha')
@@ -487,10 +541,13 @@ function gerarCodigos() {
       let c; do { c = ''; for (let k = 0; k < 6; k++) c += chars[Math.floor(Math.random() * chars.length)]; } while (usados.has(c));
       usados.add(c); r[0] = c;
     }
-    const link = base + '?convite=' + normCodigo_(r[0]) + '#rsvp';
+    const link = base + 'convite/?convite=' + normCodigo_(r[0]);
+    const nomeConv = String(r[1]).trim().replace(/\s*;\s*/g, ' e ');
+    const voces = / e |;|,/.test(String(r[1])) ? 'vocês' : 'você';
     r[4] = link;
-    r[5] = 'Olá, ' + String(r[1]).trim() + '! 💍 Juliane e Willian vão se casar em 03/04/2027 e você é nosso convidado especial. ' +
-           'Veja o convite e confirme sua presença até 14/03/2027 neste link: ' + link + '  (seu código: ' + normCodigo_(r[0]) + ')';
+    r[5] = 'Olá, ' + nomeConv + '! 💍 Juliane e Willian vão se casar em 03/04/2027 e preparamos um convite especial para ' + voces + ' 💌\n\n' +
+           'Toque no envelope para abrir: ' + link + '\n\n' +
+           'Confirme sua presença até 14/03/2027 (seu código: ' + normCodigo_(r[0]) + ').';
     r[6] = ''; // preenchido pela fórmula abaixo
   });
   rng.setValues(v);

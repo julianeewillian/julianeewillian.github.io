@@ -31,7 +31,7 @@ body{background:#E9E3DC;font-family:'Cormorant Garamond',serif;color:var(--navy)
 .fl.bl{bottom:-10px;left:-8px;width:26%;transform:scaleX(-1);opacity:.9}
 .top{position:relative;z-index:1;text-align:center;margin-top:clamp(150px,21svh,185px)}
 .kick{font-family:Jost;font-weight:400;font-size:12px;letter-spacing:.42em;color:#6B7088;text-transform:uppercase}
-.names{font-family:'Great Vibes',cursive;font-size:clamp(44px,13vw,64px);line-height:1.05;margin-top:10px;color:var(--navy);white-space:nowrap}
+.names{font-weight:400;font-family:'Great Vibes',cursive;font-size:clamp(44px,13vw,64px);line-height:1.05;margin-top:10px;color:var(--navy);white-space:nowrap}
 .names .amp{color:var(--mars);font-size:.8em;margin:0 .08em}
 .para{font-style:italic;font-size:19px;color:var(--mars);margin-top:6px;min-height:24px;opacity:0;transition:opacity .6s}
 .para.on{opacity:1}
@@ -93,6 +93,15 @@ body{background:#E9E3DC;font-family:'Cormorant Garamond',serif;color:var(--navy)
 .card .cfl.b{bottom:-6px;right:-6px;width:20%}
 .x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(28,43,90,.25);background:#fff;color:var(--navy);font-size:20px;line-height:1;cursor:pointer;z-index:3}
 .mono{width:92px;margin:0 auto 6px;display:block;position:relative}
+.fotos{position:relative;display:flex;justify-content:center;gap:0;margin:14px auto 34px;height:clamp(200px,56vw,240px)}
+.fotos figure{position:relative;width:46%;max-width:170px;height:100%;border-radius:999px 999px 6px 6px;overflow:hidden;border:3px solid #fff;outline:1px solid var(--gold);box-shadow:0 8px 18px rgba(28,43,90,.22);opacity:0;transform:translateY(16px);transition:opacity .7s, transform .7s}
+.fotos figure img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos figure.f1{transform:translateY(16px) rotate(-3deg);margin-right:-10px;z-index:1}
+.fotos figure.f2{transform:translateY(16px) rotate(3deg);margin-top:18px;z-index:2}
+.overlay.on .fotos figure.f1{opacity:1;transform:rotate(-3deg);transition-delay:.45s}
+.overlay.on .fotos figure.f2{opacity:1;transform:rotate(3deg);transition-delay:.7s}
+.fotos figure.f1 img{object-position:50% 62%}
+.fotos figure.f2 img{object-position:50% 85%}
 .verse{font-style:italic;font-size:18px;line-height:1.35;color:var(--ink);max-width:300px;margin:6px auto 0}
 .verse cite{display:block;font-style:normal;font-family:Jost;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mars);margin-top:6px}
 .orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0}
@@ -103,7 +112,7 @@ body{background:#E9E3DC;font-family:'Cormorant Garamond',serif;color:var(--navy)
 .parents p{margin:0}
 .parents em{font-size:.92em}
 .intro{font-size:18px;line-height:1.45;margin:18px auto 0;max-width:330px;color:var(--ink)}
-.cnames{font-family:'Great Vibes';font-size:clamp(40px,11.5vw,50px);line-height:1.05;margin:12px 0 4px;color:var(--navy);white-space:nowrap}
+.cnames{font-weight:400;font-family:'Great Vibes';font-size:clamp(40px,11.5vw,50px);line-height:1.05;margin:12px 0 4px;color:var(--navy);white-space:nowrap}
 .cnames .amp{color:var(--mars);font-size:.8em}
 .when{font-family:Jost;font-weight:400;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--navy);margin-top:6px}
 .when b{font-weight:500;color:var(--mars)}
@@ -195,6 +204,11 @@ body{background:#E9E3DC;font-family:'Cormorant Garamond',serif;color:var(--navy)
     <img class="cfl b" src="flor-br.webp" alt="">
     <button class="x" id="fechar" aria-label="Fechar">×</button>
     <img class="mono" src="../imagens/monograma.png" alt="Monograma J&amp;W">
+
+    <div class="fotos">
+      <figure class="f1"><img src="foto1.jpg" alt="Juliane e Willian sob os guarda-chuvas coloridos"></figure>
+      <figure class="f2"><img src="foto2.jpg" alt="Juliane e Willian na Basílica"></figure>
+    </div>
 
     <p class="verse">“Um cordão de três dobras não se rompe com facilidade.”<cite>Eclesiastes 4:12</cite></p>
 

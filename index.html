@@ -398,6 +398,16 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+.convites{margin:22px auto 0;max-width:460px;text-align:center}
+.convites:empty{display:none}
+.convites h4{font-family:"Cormorant Garamond",serif;font-size:1.25rem;margin:0 0 4px}
+.convites p.cv-sub{font-size:.88rem;opacity:.8;margin:0 0 12px}
+.convites .cv-list{display:flex;flex-direction:column;gap:8px}
+.convites .cv-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 16px;border-radius:12px;border:1px solid rgba(122,22,48,.25);background:#fff;color:#1f2b57;font:500 .95rem Jost,sans-serif;cursor:pointer;text-align:left}
+.convites .cv-btn:hover{border-color:#7a1630;background:#fbf6f7}
+.convites .cv-btn span.dl{color:#7a1630;font-size:.85rem;white-space:nowrap}
+.convites .cv-btn[disabled]{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -639,6 +649,7 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
           <span class="pill" id="helloPill"></span>
         </div>
         <div class="msg info" id="prevAnswer"></div>
+        <div class="convites" id="convitesPrev"></div>
         <label id="qLabel">Você irá ao casamento?</label>
         <div class="choice">
           <button type="button" data-v="Sim"><span class="e">🥂</span><span id="yesTxt">Sim, estarei lá!</span></button>
@@ -663,6 +674,7 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
         <div class="big" id="sIcon">🎉</div>
         <h3 id="sTitle"></h3>
         <p id="sText"></p>
+        <div class="convites" id="convites3"></div>
         <div class="btn-row" style="margin-top:20px">
           <a class="btn gold sm" id="gcal2" target="_blank" rel="noopener">＋ Salvar na agenda</a>
           <a class="btn ghost sm" href="#presentes">Ver lista de presentes</a>
@@ -1277,8 +1289,9 @@ function openForm(g,resp){
     const when = resp.data ? new Date(resp.data).toLocaleDateString("pt-BR") : "";
     showMsg(prev,"info",`Você já respondeu${when?" em "+when:""}: <b>${esc(resp.presenca)}</b>${resp.presenca==="Sim"?` (${resp.total} pessoa${resp.total>1?"s":""})`:""}. Pode alterar até ${esc(C.prazoRSVPTexto)}.`);
     pick(resp.presenca);
+    mostrarConvites($("#convitesPrev"), resp.presenca==="Sim"&&Array.isArray(resp.vao)?resp.vao:[], g.codigo);
     $("#phone").value=resp.telefone||""; $("#note").value=resp.mensagem||"";
-  } else hideMsg(prev);
+  } else { hideMsg(prev); $("#convitesPrev").innerHTML=""; }
   show("#rsvpStep2");
 }
 function resumoPessoas(){
@@ -1293,6 +1306,53 @@ $("#people").addEventListener("change",e=>{
   resumoPessoas();
 });
 function pick(v){ rsvpChoice=v; $$(".choice button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); $("#yesBlock").classList.toggle("hidden",v!=="Sim"); }
+
+/* ===== Convites individuais em PDF ===== */
+let _jspdfP=null;
+function loadJsPDF(){ if(window.jspdf) return Promise.resolve(); if(_jspdfP) return _jspdfP;
+  _jspdfP=new Promise((ok,ko)=>{ const t=document.createElement("script"); t.src="jspdf.min.js"; t.onload=ok; t.onerror=()=>{_jspdfP=null;ko();}; document.head.appendChild(t); }); return _jspdfP; }
+function loadImg(src){ return new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=src; }); }
+async function cartaoCanvas(nome,codigo){
+  try{ await document.fonts.load('64px "Great Vibes"'); await document.fonts.load('600 40px "Cormorant Garamond"'); await document.fonts.load('500 26px Jost'); }catch(e){}
+  const art=await loadImg("imagens/convite-individual.jpg");
+  const W=1536, A=1024, B=300, c=document.createElement("canvas"); c.width=W; c.height=A+B;
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,W,A+B); x.drawImage(art,0,0,W,A);
+  const navy="#1f2b57", wine="#7a1630";
+  x.strokeStyle="rgba(122,22,48,.35)"; x.lineWidth=2; x.beginPath(); x.moveTo(380,A+18); x.lineTo(W-380,A+18); x.stroke();
+  x.textAlign="center"; x.textBaseline="alphabetic";
+  x.fillStyle=wine; x.font='500 26px Jost, sans-serif'; if("letterSpacing" in x) x.letterSpacing="6px";
+  x.fillText("CONVIDADO(A)",W/2,A+72); if("letterSpacing" in x) x.letterSpacing="0px";
+  let fs=96; x.font=`${fs}px "Great Vibes", cursive`;
+  while(x.measureText(nome).width>W-240 && fs>48){ fs-=4; x.font=`${fs}px "Great Vibes", cursive`; }
+  x.fillStyle=navy; x.fillText(nome,W/2,A+175);
+  x.fillStyle="rgba(31,43,87,.75)"; x.font='600 30px "Cormorant Garamond", serif';
+  const loc=(C.recepcao&&C.recepcao.nome)?C.recepcao.nome:"";
+  x.fillText(`${loc?loc+" · ":""}Código ${codigo}`,W/2,A+240);
+  x.strokeStyle="rgba(31,43,87,.12)"; x.lineWidth=3; x.strokeRect(1.5,1.5,W-3,A+B-3);
+  return c;
+}
+async function baixarConvite(nome,codigo,btn){
+  const old=btn.innerHTML; btn.disabled=true; btn.querySelector(".dl").textContent="gerando…";
+  try{
+    await loadJsPDF(); const c=await cartaoCanvas(nome,codigo);
+    const {jsPDF}=window.jspdf; const w=160, h=w*c.height/c.width;
+    const pdf=new jsPDF({orientation:"landscape",unit:"mm",format:[w,h]});
+    pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,w,h);
+    pdf.setProperties({title:`Convite - ${nome} - Juliane & Willian`});
+    const slug=nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    pdf.save(`convite-${slug||"individual"}.pdf`);
+    btn.innerHTML=old; btn.querySelector(".dl").textContent="baixado ✓";
+  }catch(e){ btn.innerHTML=old; alert("Não foi possível gerar o convite agora. Tente de novo em instantes."); }
+  finally{ btn.disabled=false; }
+}
+function mostrarConvites(el,pessoas,codigo){
+  if(!el) return; const nomes=(pessoas||[]).map(p=>typeof p==="object"?p.nome:p).filter(Boolean);
+  if(!nomes.length){ el.innerHTML=""; return; }
+  el.innerHTML=`<h4>Seu${nomes.length>1?"s":""} convite${nomes.length>1?"s":""} individua${nomes.length>1?"is":"l"}</h4>
+    <p class="cv-sub">Baixe e guarde no celular: é indispensável apresentar na entrada da recepção.</p>
+    <div class="cv-list">${nomes.map((n,i)=>`<button type="button" class="cv-btn" data-i="${i}"><span>📄 ${esc(n)}</span><span class="dl">baixar PDF</span></button>`).join("")}</div>`;
+  el.querySelectorAll(".cv-btn").forEach(b=>b.addEventListener("click",()=>baixarConvite(nomes[+b.dataset.i],codigo,b)));
+}
 $(".choice").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) pick(b.dataset.v); });
 $("#rsvpStep2").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1317,6 +1377,7 @@ $("#rsvpStep2").addEventListener("submit",async e=>{
     if(!r.ok){ showMsg(msg,"err",esc(r.erro||"Não foi possível salvar.")); return; }
     if(rsvpChoice==="Sim"){ $("#sIcon").textContent="🎉"; $("#sTitle").textContent="Presença confirmada!"; $("#sText").textContent=`Obrigado! Confirmamos ${vao.length>1?listaNomes(vao)+` (${vao.length-nKids} adulto${vao.length-nKids!==1?"s":""}${nKids?` e ${nKids} criança${nKids>1?"s":""}`:""})`:vao[0].nome}. Mal podemos esperar para celebrar com vocês em ${C.dataTexto.toLowerCase()}.`; }
     else { $("#sIcon").textContent="💌"; $("#sTitle").textContent="Resposta registrada"; $("#sText").textContent=`Que pena, ${currentGuest.nome}! Vamos sentir sua falta. Obrigado por avisar.`; }
+    mostrarConvites($("#convites3"), rsvpChoice==="Sim"?vao:[], currentGuest.codigo);
     show("#rsvpStep3");
   }catch(err){ showMsg(msg,"err","Falha de conexão. Tente novamente."); }
   finally{ busy(b,false,"Enviar confirmação"); }

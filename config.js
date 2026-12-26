@@ -282,7 +282,7 @@ window.CASAMENTO = {
     { id: "ronco",     cat: "rir",  icone: "🎧", nome: "Fone de ouvido pro ronco do noivo",         descricao: "Para a noiva conseguir dormir em paz.", foto: 7556565, cena: ["🎧", "😴", "📢"], valor: 212.68 },
     { id: "cobertor",  cat: "rir",  icone: "🛌", nome: "Cobertor pra noiva, que está sempre coberta de razão", descricao: "Agora ela fica coberta de razão e de cobertor.", foto: 5390722, cena: ["🛌", "👰", "✅"], valor: 192.87 },
     { id: "datas",     cat: "rir",  icone: "📅", nome: "Garantia de que o noivo vai lembrar das datas", descricao: "Aniversário de namoro, de casamento, do primeiro beijo…", foto: 8933374, cena: ["📅", "🧠", "💐"], valor: 201.43 },
-    { id: "dr",        cat: "rir",  icone: "🍷", nome: "Kit DR resolvida (vinho + chocolate)",      descricao: "Resolve 9 em cada 10 discussões.", foto: 2101186, cena: ["🍷", "🍫", "🕊️"], valor: 183.52 },
+    { id: "dr",        cat: "rir",  icone: "🍷", nome: "Kit DR resolvida (vinho + chocolate)",      descricao: "Resolve 9 em cada 10 discussões.", foto: 6717416, cena: ["🍷", "🍫", "🕊️"], valor: 183.52 },
     { id: "luz",       cat: "rir",  icone: "💡", nome: "Primeira conta de luz da casa nova",        descricao: "A parte nada romântica da vida a dois.", foto: 7926672, cena: ["💡", "💸", "😵"], valor: 416.83 },
     { id: "jogo",      cat: "rir",  icone: "⚽", nome: "Ingresso pro jogo do time do noivo",        descricao: "Para ele parar de pedir pra assistir na casa do sogro.", foto: 17071576, cena: ["⚽", "🏟️", "📣"], valor: 391.58 },
     { id: "spa",       cat: "rir",  icone: "💅", nome: "Dia de salão pra noiva se recuperar dos preparativos", descricao: "Ela organizou tudo. Ela merece.", foto: 19239100, cena: ["💅", "💇‍♀️", "✨"], valor: 338.62 },
@@ -292,7 +292,7 @@ window.CASAMENTO = {
     { id: "vestido",   cat: "rir",  icone: "👗", nome: "Ajuda para pagar o vestido da noiva",       descricao: "Valeu cada centavo. Mas foram muitos centavos.", foto: 7666509, cena: ["👰", "💸", "✨"], valor: 578.36 },
     { id: "sogra",     cat: "rir",  icone: "🏠", nome: "Cota do primeiro aluguel",                  descricao: "Para os noivos não precisarem morar com a sogra.", foto: 7937959, cena: ["🏠", "🔑", "🏃"], valor: 741.63 },
     { id: "buffet",    cat: "rir",  icone: "🍽️", nome: "Prioridade na fila do buffet",              descricao: "Você passa na frente de todo mundo. Os noivos fingem que não viram.", foto: 12253095, cena: ["🍽️", "🏃", "😋"], valor: 158.47 },
-    { id: "cueca",     cat: "rir",  icone: "🩲", nome: "Cueca sexy pra noite de núpcias",           descricao: "Estampa de super-herói. Poder de sedução duvidoso.", cena: ["🩲", "🦸‍♂️", "😏"], valor: 205.18 },
+    { id: "cueca",     cat: "rir",  icone: "🩲", nome: "Cueca sexy pra noite de núpcias",           descricao: "Modelo clássico, aprovado no varal. Poder de sedução duvidoso.", foto: 4495752, cena: ["🩲", "🦸‍♂️", "😏"], valor: 205.18 },
     { id: "cooktop",   cat: "rir",  icone: "🍳", nome: "Cooktop de última geração",                 descricao: "Compacto, colorido e à prova de noivo que não sabe cozinhar.", foto: 35822003, cena: ["🍳", "🧸", "😂"], valor: 427.91 },
     { id: "bebe",      cat: "rir",  icone: "👶", nome: "Fundo pro primeiro bebê",                   descricao: "Quando vier. Sem pressão, tá, família?", foto: 12243589, cena: ["👶", "🍼", "🤞"], valor: 1263.57 }
   ],

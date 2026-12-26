@@ -152,7 +152,6 @@ window.CASAMENTO = {
     pizza:      "",   // R$ 110,84  ·  Pizza do primeiro domingo de casados
     chocolate:  "",   // R$ 116,51  ·  Chocolate de reconciliação
     ressaca:    "",   // R$ 122,06  ·  Kit ressaca do dia seguinte
-    pqueijo:    "",   // R$ 128,22  ·  Forma de pão de queijo (somos mineiros, uai)
     cafe:       "",   // R$ 134,58  ·  Café da manhã na lua de mel
     sono:       "",   // R$ 141,58  ·  Vale dormir até meio-dia depois da festa
     paciencia:  "",   // R$ 150,37  ·  Paciência pro noivo nas compras
@@ -160,7 +159,7 @@ window.CASAMENTO = {
     toalhas:    "",   // R$ 173,00  ·  Jogo de toalhas
     ferram:     "",   // R$ 180,73  ·  Ferramentas pro noivo fingir que sabe consertar
     dr:         "",   // R$ 190,41  ·  Kit DR resolvida (vinho + chocolate)
-    razao:      "",   // R$ 200,11  ·  Certificado: a noiva sempre tem razão
+    cobertor:   "",   // R$ 200,11  ·  Cobertor pra noiva, que está sempre coberta de razão
     datas:      "",   // R$ 208,99  ·  Garantia de que o noivo vai lembrar das datas
     ronco:      "",   // R$ 220,66  ·  Fone de ouvido pro ronco do noivo
     uber:       "",   // R$ 231,54  ·  Uber dos noivos depois da festa
@@ -178,6 +177,9 @@ window.CASAMENTO = {
     churras:    "",   // R$ 512,07  ·  Kit churrasco do noivo
     airfryer:   "",   // R$ 543,11  ·  Air fryer
     vestido:    "",   // R$ 600,05  ·  Ajuda para pagar o vestido da noiva
+    buffet:     "",   // R$ 164,41  ·  Prioridade na fila do buffet
+    cueca:      "",   // R$ 212,87  ·  Cueca sexy pra noite de núpcias
+    cooktop:    "",   // R$ 443,96  ·  Cooktop de última geração
     upgrade:    "",   // R$ 658,63  ·  Upgrade para quarto com vista para o mar
     aparelho:   "",   // R$ 712,92  ·  Aparelho de jantar
     sogra:      "",   // R$ 769,45  ·  Cota do primeiro aluguel
@@ -264,10 +266,9 @@ window.CASAMENTO = {
     { id: "planta",    cat: "casa", icone: "🪴", nome: "Plantinha que a noiva promete não matar",   descricao: "Dessa vez vai. Confia.", foto: 6640461, cena: ["🪴", "😬", "💧"], valor: 96.42 },
     { id: "toalhas",   cat: "casa", icone: "🛁", nome: "Jogo de toalhas",                           descricao: "Para acabar com a toalha do noivo de 2015.", foto: 4210372, cena: ["🛁", "🧼", "🦆"], valor: 166.74 },
     { id: "ferram",    cat: "casa", icone: "🔧", nome: "Ferramentas pro noivo fingir que sabe consertar", descricao: "No fim, quem chama o técnico é a noiva.", foto: 6050244, cena: ["🔧", "😅", "🔨"], valor: 174.19 },
-    { id: "pqueijo",   cat: "casa", icone: "🧀", nome: "Forma de pão de queijo (somos mineiros, uai)", descricao: "Item obrigatório em toda casa de Minas.", foto: 2932677, cena: ["🧀", "☕", "🥰"], valor: 123.58 },
     { id: "liquid",    cat: "casa", icone: "🥤", nome: "Liquidificador",                            descricao: "Para as vitaminas da nova vida saudável (que começa segunda).", foto: 7937006, cena: ["🥤", "🍌", "🥦"], valor: 263.48 },
     { id: "churras",   cat: "casa", icone: "🔥", nome: "Kit churrasco do noivo",                    descricao: "Ele promete o primeiro churrasco pra você. Vai cobrar?", foto: 9144103, cena: ["🔥", "🥩", "🍺"], valor: 493.56 },
-    { id: "cafeteira", cat: "casa", icone: "☕", nome: "Cafeteira",                                 descricao: "Para o cafezinho mineiro de toda visita.", foto: 9811854, cena: ["☕", "🫖", "😋"], valor: 364.27 },
+    { id: "cafeteira", cat: "casa", icone: "☕", nome: "Cafeteira",                                 descricao: "Para o cafezinho de toda visita.", foto: 9811854, cena: ["☕", "🫖", "😋"], valor: 364.27 },
     { id: "cama",      cat: "casa", icone: "🛏️", nome: "Jogo de cama casal",                        descricao: "Lençóis macios para o lar novo.", foto: 3030684, cena: ["🛏️", "😴", "💤"], valor: 312.75 },
     { id: "aparelho",  cat: "casa", icone: "🍽️", nome: "Aparelho de jantar",                        descricao: "Para receber você em casa (avisa antes, tá?).", foto: 262882, cena: ["🍽️", "👋", "🏠"], valor: 687.15 },
     { id: "panelas",   cat: "casa", icone: "🍳", nome: "Panelas pro noivo aprender a cozinhar",     descricao: "Um investimento no futuro alimentar da noiva.", foto: 3298687, cena: ["🍳", "👨‍🍳", "😱"], valor: 846.57 },
@@ -287,7 +288,7 @@ window.CASAMENTO = {
     { id: "sono",      cat: "rir",  icone: "😴", nome: "Vale dormir até meio-dia depois da festa",  descricao: "Não perturbe. Estamos casados e cansados.", foto: 7555900, cena: ["😴", "💤", "🚫"], valor: 136.46 },
     { id: "paciencia", cat: "rir",  icone: "🛍️", nome: "Paciência pro noivo nas compras",           descricao: "\"Só vou dar uma olhadinha\" — a noiva, há 3 horas.", foto: 5869605, cena: ["🛍️", "⏳", "🫠"], valor: 144.93 },
     { id: "ronco",     cat: "rir",  icone: "🎧", nome: "Fone de ouvido pro ronco do noivo",         descricao: "Para a noiva conseguir dormir em paz.", foto: 7556565, cena: ["🎧", "😴", "📢"], valor: 212.68 },
-    { id: "razao",     cat: "rir",  icone: "👑", nome: "Certificado: a noiva sempre tem razão",     descricao: "Válido por toda a vida. Sem direito a recurso.", foto: 5729222, cena: ["👑", "👰", "✅"], valor: 192.87 },
+    { id: "cobertor",  cat: "rir",  icone: "🛌", nome: "Cobertor pra noiva, que está sempre coberta de razão", descricao: "Agora ela fica coberta de razão e de cobertor.", foto: 5390722, cena: ["🛌", "👰", "✅"], valor: 192.87 },
     { id: "datas",     cat: "rir",  icone: "📅", nome: "Garantia de que o noivo vai lembrar das datas", descricao: "Aniversário de namoro, de casamento, do primeiro beijo…", foto: 8933374, cena: ["📅", "🧠", "💐"], valor: 201.43 },
     { id: "dr",        cat: "rir",  icone: "🍷", nome: "Kit DR resolvida (vinho + chocolate)",      descricao: "Resolve 9 em cada 10 discussões.", foto: 2101186, cena: ["🍷", "🍫", "🕊️"], valor: 183.52 },
     { id: "luz",       cat: "rir",  icone: "💡", nome: "Primeira conta de luz da casa nova",        descricao: "A parte nada romântica da vida a dois.", foto: 7926672, cena: ["💡", "💸", "😵"], valor: 416.83 },
@@ -298,6 +299,9 @@ window.CASAMENTO = {
     { id: "terno",     cat: "rir",  icone: "🤵", nome: "Ajuda para pagar o terno do noivo",         descricao: "Ele ficou lindo. O cartão dele, nem tanto.", foto: 17015332, cena: ["🤵", "💳", "😅"], valor: 793.28 },
     { id: "vestido",   cat: "rir",  icone: "👗", nome: "Ajuda para pagar o vestido da noiva",       descricao: "Valeu cada centavo. Mas foram muitos centavos.", foto: 7666509, cena: ["👰", "💸", "✨"], valor: 578.36 },
     { id: "sogra",     cat: "rir",  icone: "🏠", nome: "Cota do primeiro aluguel",                  descricao: "Para os noivos não precisarem morar com a sogra.", foto: 7937959, cena: ["🏠", "🔑", "🏃"], valor: 741.63 },
+    { id: "buffet",    cat: "rir",  icone: "🍽️", nome: "Prioridade na fila do buffet",              descricao: "Você passa na frente de todo mundo. Os noivos fingem que não viram.", foto: 12253095, cena: ["🍽️", "🏃", "😋"], valor: 158.47 },
+    { id: "cueca",     cat: "rir",  icone: "🩲", nome: "Cueca sexy pra noite de núpcias",           descricao: "Estampa de super-herói. Poder de sedução duvidoso.", cena: ["🩲", "🦸‍♂️", "😏"], valor: 205.18 },
+    { id: "cooktop",   cat: "rir",  icone: "🍳", nome: "Cooktop de última geração",                 descricao: "Compacto, colorido e à prova de noivo que não sabe cozinhar.", foto: 35822003, cena: ["🍳", "🧸", "😂"], valor: 427.91 },
     { id: "bebe",      cat: "rir",  icone: "👶", nome: "Fundo pro primeiro bebê",                   descricao: "Quando vier. Sem pressão, tá, família?", foto: 12243589, cena: ["👶", "🍼", "🤞"], valor: 1263.57 }
   ],
   /* Permite que o convidado escolha qualquer valor a partir de valorMinimoLivre (somente Pix) */

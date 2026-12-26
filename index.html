@@ -1331,27 +1331,32 @@ async function cartaoCanvas(nome,codigo){
   x.strokeStyle="rgba(31,43,87,.12)"; x.lineWidth=3; x.strokeRect(1.5,1.5,W-3,A+B-3);
   return c;
 }
-async function baixarConvite(nome,codigo,btn){
-  const old=btn.innerHTML; btn.disabled=true; btn.querySelector(".dl").textContent="gerando…";
-  try{
-    await loadJsPDF(); const c=await cartaoCanvas(nome,codigo);
-    const {jsPDF}=window.jspdf; const w=160, h=w*c.height/c.width;
-    const pdf=new jsPDF({orientation:"landscape",unit:"mm",format:[w,h]});
-    pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,w,h);
-    pdf.setProperties({title:`Convite - ${nome} - Juliane & Willian`});
-    const slug=nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
-    pdf.save(`convite-${slug||"individual"}.pdf`);
-    btn.innerHTML=old; btn.querySelector(".dl").textContent="baixado ✓";
-  }catch(e){ btn.innerHTML=old; alert("Não foi possível gerar o convite agora. Tente de novo em instantes."); }
+async function pdfConvite(nome,codigo){
+  await loadJsPDF(); const {jsPDF}=window.jspdf; const c=await cartaoCanvas(nome,codigo); const w=160, h=w*c.height/c.width;
+  const pdf=new jsPDF({orientation:"landscape",unit:"mm",format:[w,h]});
+  pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,w,h);
+  pdf.setProperties({title:`Convite - ${nome} - Juliane & Willian`});
+  const slug=nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  pdf.save(`convite-${slug||codigo}.pdf`);
+}
+async function baixarUm(nome,codigo,btn){
+  const lbl=btn.querySelector(".dl"), old=lbl.textContent; btn.disabled=true; lbl.textContent="gerando…";
+  try{ await pdfConvite(nome,codigo); lbl.textContent="baixado ✓"; }
+  catch(e){ lbl.textContent=old; alert("Não foi possível gerar o convite agora. Tente de novo em instantes."); }
   finally{ btn.disabled=false; }
 }
 function mostrarConvites(el,pessoas,codigo){
   if(!el) return; const nomes=(pessoas||[]).map(p=>typeof p==="object"?p.nome:p).filter(Boolean);
   if(!nomes.length){ el.innerHTML=""; return; }
-  el.innerHTML=`<h4>Seu${nomes.length>1?"s":""} convite${nomes.length>1?"s":""} individua${nomes.length>1?"is":"l"}</h4>
-    <p class="cv-sub">Baixe e guarde no celular: é indispensável apresentar na entrada da recepção.</p>
+  const v=nomes.length>1;
+  el.innerHTML=`<h4>${v?"Convites individuais":"Seu convite individual"}</h4>
+    <p class="cv-sub">${v?`Um PDF para cada pessoa confirmada. Baixe e mande para cada um guardar no celular`:"Baixe e guarde no celular"}: é indispensável apresentar na entrada da recepção.</p>
+    ${v?`<button type="button" class="btn sm cv-all" style="margin-bottom:10px">⬇ Baixar todos (${nomes.length})</button>`:""}
     <div class="cv-list">${nomes.map((n,i)=>`<button type="button" class="cv-btn" data-i="${i}"><span>📄 ${esc(n)}</span><span class="dl">baixar PDF</span></button>`).join("")}</div>`;
-  el.querySelectorAll(".cv-btn").forEach(b=>b.addEventListener("click",()=>baixarConvite(nomes[+b.dataset.i],codigo,b)));
+  const btns=[...el.querySelectorAll(".cv-btn")];
+  btns.forEach(b=>b.addEventListener("click",()=>baixarUm(nomes[+b.dataset.i],codigo,b)));
+  const all=el.querySelector(".cv-all");
+  if(all) all.addEventListener("click",async()=>{ all.disabled=true; for(const b of btns){ await baixarUm(nomes[+b.dataset.i],codigo,b); await new Promise(r=>setTimeout(r,700)); } all.disabled=false; });
 }
 $(".choice").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) pick(b.dataset.v); });
 $("#rsvpStep2").addEventListener("submit",async e=>{

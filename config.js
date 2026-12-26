@@ -126,8 +126,7 @@ window.CASAMENTO = {
     "fotos/casal-42.jpg",
     "fotos/casal-43.jpg",
     "fotos/casal-44.jpg",
-    "fotos/casal-45.jpg",
-    "fotos/casal-46.jpg"
+    "fotos/casal-45.jpg"
   ],
 
   /* ---------- 5. TRAJE ---------- */

@@ -219,10 +219,19 @@ section.alt{background:var(--paper);border-top:1px solid var(--line);border-bott
 .cal-row{text-align:center;margin-top:38px}
 
 /* ---------- Galeria ---------- */
-.gallery{columns:4 220px;column-gap:12px}
-.gallery button{display:block;width:100%;border:0;padding:0;margin:0 0 12px;border-radius:12px;overflow:hidden;background:var(--sand);break-inside:avoid}
-.gallery img{width:100%;height:auto;display:block;transition:transform .6s}
-.gallery button:hover img{transform:scale(1.05)}
+.gallery{display:flex;flex-direction:column;gap:14px;margin:0 calc(50% - 50vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#galeria{overflow-x:hidden}
+.g-row{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.g-track{display:flex;gap:14px;width:max-content;animation:gl var(--dur,90s) linear infinite;will-change:transform}
+.g-row.rev .g-track{animation-name:gr}
+.g-row.paused .g-track{animation-play-state:paused}
+@keyframes gl{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 7px))}}
+@keyframes gr{from{transform:translateX(calc(-50% - 7px))}to{transform:translateX(0)}}
+.g-track button{flex:none;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--sand);height:var(--gh,240px);cursor:pointer;box-shadow:0 6px 16px rgba(28,43,90,.10)}
+.g-track img{height:100%;width:auto;display:block;pointer-events:none;-webkit-user-drag:none;transition:transform .6s}
+.g-track button:hover img{transform:scale(1.04)}
+@media (max-width:700px){.gallery{--gh:170px;gap:10px}.g-track{gap:10px}}
+@media (prefers-reduced-motion:reduce){.g-row{overflow-x:auto}.g-track{animation:none}}
 #lightbox{position:fixed;inset:0;background:rgba(20,20,16,.92);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
 #lightbox.open{display:flex}
 #lightbox img{max-height:88vh;border-radius:8px}
@@ -953,8 +962,27 @@ function renderVenues(){
 function renderGallery(){
   if(!C.fotos || !C.fotos.length) return;
   $("#galeria").classList.remove("hidden");
-  $("#gallery").innerHTML = C.fotos.map(src=>`<button class="reveal"><img loading="lazy" src="${esc(src)}" alt="Foto dos noivos"></button>`).join("");
-  $("#gallery").addEventListener("click",e=>{ const img=e.target.closest("button")?.querySelector("img"); if(!img) return; $("#lightbox img").src=img.src; $("#lightbox").classList.add("open"); });
+  /* duas fileiras rolando sem parar: a de cima para a direita, a de baixo para a esquerda */
+  const fotos=C.fotos.slice(), meio=Math.ceil(fotos.length/2);
+  const rows=[fotos.filter((_,i)=>i%2===0), fotos.filter((_,i)=>i%2===1)];
+  const btn=src=>`<button type="button"><img loading="lazy" decoding="async" src="${esc(src)}" alt="Foto dos noivos" draggable="false"></button>`;
+  $("#gallery").innerHTML = rows.map((r,i)=>`<div class="g-row${i===0?" rev":""}" style="--dur:${Math.max(40,r.length*5)}s"><div class="g-track">${r.map(btn).join("")}${r.map(btn).join("")}</div></div>`).join("");
+  /* segurar (dedo ou mouse) pausa a fileira; soltar volta a rolar. Toque rápido abre a foto grande */
+  $("#gallery").querySelectorAll(".g-row").forEach(row=>{
+    let t0=0, x0=0, y0=0;
+    const pausa=()=>row.classList.add("paused"), volta=()=>row.classList.remove("paused");
+    row.addEventListener("pointerdown",e=>{ t0=Date.now(); x0=e.clientX; y0=e.clientY; pausa(); });
+    row.addEventListener("pointerup",e=>{
+      const rapido=Date.now()-t0<280 && Math.abs(e.clientX-x0)<8 && Math.abs(e.clientY-y0)<8;
+      const img=e.target.closest("button")?.querySelector("img");
+      if(rapido && img){ $("#lightbox img").src=img.src; $("#lightbox").classList.add("open"); }
+      if(e.pointerType!=="mouse") volta();
+    });
+    row.addEventListener("pointercancel",volta);
+    row.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") pausa(); });
+    row.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") volta(); });
+    row.addEventListener("contextmenu",e=>e.preventDefault());
+  });
   $("#lightbox").addEventListener("click",()=>$("#lightbox").classList.remove("open"));
 }
 

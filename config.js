@@ -63,8 +63,15 @@ window.CASAMENTO = {
   historia: [
     { quando: "05.01.2015", titulo: "Um “oi” que mudou tudo",
       texto: "Tudo começou numa conversa pelo Facebook. Foi a Juliane quem puxou assunto, com um “oi” para quebrar o gelo. O Willian respondeu, e a conversa nunca mais parou.",
-      midia: { tipo: "chat", nome: "Juliane Costa", data: "5 de janeiro de 2015",
-               mensagens: [ ["ela", "Oi"], ["ele", "Oi, tudo bem?"], ["ela", "mandei um oi para quebrar o gelo, rsrs"], ["ele", "kkk"] ] } },
+      midia: { tipo: "chat", nome: "Juliane Nunes", data: "5 de janeiro de 2015", foto: "imagens/juliane-2015.jpg",
+               /* ["hora", "..."] = data no meio da conversa; "ela" = Juliane; "ele" = Willian */
+               mensagens: [
+                 ["hora", "5 de jan às 14:26"], ["ela", "Oi🙂"],
+                 ["ele", "Oi, tudo bem?"],
+                 ["ela", "😊 sim..e vc?"], ["ela", "Fiquei com vontade d conversar com vc"],
+                 ["ela", "Fiquei sem jeito ..... Nada como um Oi..pra quebrar o gelo"], ["ela", "Rsrsrse"],
+                 ["ele", "Tudo ótimo"]
+               ] } },
     { quando: "17.04.2015", titulo: "O primeiro encontro",
       texto: "Depois de meses de conversa, marcamos de nos conhecer pessoalmente em Uberlândia (MG), onde a Juliane fazia estágio na Universidade Federal de Uberlândia. Foi ali que o “oi” virou “nós”.",
       midia: { tipo: "foto", src: "imagens/historia-primeiro-encontro.jpg", legenda: "Uberlândia · 17.04.2015", quadrada: true } },

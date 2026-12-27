@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f2b57">
+<title>Entrada · Juliane & Willian</title>
+<link rel="icon" href="../imagens/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Jost,system-ui,sans-serif;background:#0f1730;color:#fff;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.scr.on{display:flex}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:2.6rem;line-height:1}
+.sub{font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;opacity:.7;margin-top:6px}
+input{font:600 1.6rem Jost,sans-serif;text-align:center;letter-spacing:.3em;width:220px;padding:12px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;margin:26px 0 14px;outline:none}
+input:focus{border-color:#fff}
+button{font:600 1rem Jost,sans-serif;border:0;border-radius:999px;padding:14px 28px;cursor:pointer}
+.b1{background:#fff;color:#1f2b57}
+.b2{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.err{color:#ffb3b3;min-height:1.4em;margin-top:12px;font-size:.95rem}
+#scan{padding:0;justify-content:flex-start}
+#scan header{width:100%;padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#scan header .t{font-family:"Cormorant Garamond",serif;font-size:1.3rem;text-align:left}
+#scan header .n{font-size:.85rem;opacity:.75;text-align:left}
+.cam{position:relative;width:min(92vw,460px);aspect-ratio:1;border-radius:22px;overflow:hidden;background:#000;margin-top:6px}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.hint{margin:16px 0 4px;opacity:.85}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.small{font-size:.85rem;padding:10px 18px}
+#res .ic{width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:4.5rem;margin-bottom:18px}
+#res .st{font-size:2.2rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+#res .nm{font-family:"Great Vibes",cursive;font-size:3rem;margin-top:12px;line-height:1.1}
+#res .fm{opacity:.9;margin-top:6px;font-size:1.05rem}
+#res .mo{margin-top:16px;font-size:1.15rem;font-weight:500;max-width:420px}
+#res .tap{position:absolute;bottom:28px;opacity:.8;font-size:.9rem}
+#res.ok{background:#1f9d55}
+#res.no{background:#c62828}
+#res.wait{background:#1f2b57}
+#man{justify-content:flex-start;padding:0 0 20px}
+#man .lh{width:100%;padding:16px 14px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#man .lh .t{font-family:"Cormorant Garamond",serif;font-size:1.25rem}
+#busca{font:500 1.05rem Jost,sans-serif;letter-spacing:0;text-align:left;width:min(92vw,520px);margin:8px 0 6px;padding:12px 16px}
+.lsum{font-size:.8rem;opacity:.7;margin-bottom:8px}
+#man .list{width:min(92vw,520px);overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;padding-bottom:30px}
+.it{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;color:#fff;width:100%;font:inherit;flex-shrink:0}
+.it .nn{font-weight:600;font-size:1.05rem}
+.it .ff{font-size:.8rem;opacity:.7}
+.bd{font-size:.72rem;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.bd.sim{background:#1f9d55}.bd.nao{background:#c62828}.bd.pend{background:#8a6d1d}.bd.ent{background:#3b4a7a}
+</style>
+</head>
+<body>
+
+<section class="scr" id="pin">
+  <h1>Juliane & Willian</h1>
+  <div class="sub">Entrada da recepção</div>
+  <input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="senha" autocomplete="off">
+  <button class="b1" id="pinBtn">Entrar</button>
+  <div class="err" id="pinErr"></div>
+</section>
+
+<section class="scr" id="scan">
+  <header><div><div class="t">Leitor de convites</div><div class="n" id="cnt"></div></div><button class="b2 small" id="sair">Sair</button></header>
+  <div class="cam"><video id="vid" playsinline muted></video><div class="frame"></div></div>
+  <p class="hint">Aponte para o QR Code do convite</p>
+  <div class="row"><button class="b1 small" id="manBtn">📋 Lista de convidados</button></div>
+  <div class="err" id="camErr"></div>
+</section>
+
+<section class="scr" id="man">
+  <header class="lh"><button class="b2 small" id="voltar">← Leitor</button><div class="t">Lista de convidados</div><button class="b2 small" id="recar">↻</button></header>
+  <input id="busca" type="search" placeholder="Buscar nome ou código" autocomplete="off">
+  <div class="lsum" id="lsum"></div>
+  <div class="list" id="nomes"></div>
+</section>
+
+<section class="scr" id="res">
+  <div class="ic" id="rIc"></div>
+  <div class="st" id="rSt"></div>
+  <div class="nm" id="rNm"></div>
+  <div class="fm" id="rFm"></div>
+  <div class="mo" id="rMo"></div>
+  <div class="tap">Toque para continuar</div>
+</section>
+
+<script src="../config.js"></script>
+<script src="../jsqr.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const API=(window.CASAMENTO||{}).apiUrl||"";
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let PIN=LS.get("jw_pin")||"", stream=null, busy=false, raf=0, liberados=+(LS.get("jw_cnt")||0), voltarPara="scan";
+function show(id){ document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id)); }
+async function post(d){ const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}); return r.json(); }
+function cnt(){ $("#cnt").textContent = liberados ? `${liberados} entrada${liberados>1?"s":""} liberada${liberados>1?"s":""} neste celular` : "Pronto para ler"; }
+
+/* senha */
+async function entrar(){
+  const p=$("#pinIn").value.trim(); $("#pinErr").textContent=""; if(!p) return;
+  $("#pinBtn").disabled=true; $("#pinBtn").textContent="Conferindo…";
+  try{ const r=await post({tipo:"entrada",pin:p,so_pin:true});
+    if(r.status==="pin_ok"){ PIN=p; LS.set("jw_pin",p); iniciar(); }
+    else $("#pinErr").textContent="Senha incorreta.";
+  }catch(e){ $("#pinErr").textContent="Sem conexão. Tente de novo."; }
+  finally{ $("#pinBtn").disabled=false; $("#pinBtn").textContent="Entrar"; }
+}
+$("#pinBtn").onclick=entrar; $("#pinIn").onkeydown=e=>{ if(e.key==="Enter") entrar(); };
+$("#sair").onclick=()=>{ if(!confirm("Sair do leitor?")) return; PIN=""; LS.del("jw_pin"); parar(); $("#pinIn").value=""; show("pin"); };
+
+/* câmera */
+const vid=$("#vid"), cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true});
+const det = ("BarcodeDetector" in window) ? (()=>{ try{ return new BarcodeDetector({formats:["qr_code"]}); }catch(e){ return null; } })() : null;
+async function camera(){
+  $("#camErr").textContent="";
+  if(stream) return;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:1280}},audio:false});
+    vid.srcObject=stream; await vid.play(); loop();
+  }catch(e){ $("#camErr").textContent="Não consegui abrir a câmera. Libere o acesso à câmera para este site ou use a lista de convidados."; }
+}
+function parar(){ cancelAnimationFrame(raf); if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+let last=0, scanning=false;
+async function loop(){
+  raf=requestAnimationFrame(loop);
+  if(busy || scanning || !vid.videoWidth || !$("#scan").classList.contains("on")) return;
+  const now=performance.now(); if(now-last<180) return; last=now; scanning=true;
+  let txt=null;
+  try{
+    if(det){ const r=await det.detect(vid); if(r[0]) txt=r[0].rawValue; }
+    else{ const w=480, h=Math.round(w*vid.videoHeight/vid.videoWidth); cv.width=w; cv.height=h; cx.drawImage(vid,0,0,w,h);
+      const q=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"}); if(q) txt=q.data; }
+  }catch(e){}
+  scanning=false;
+  if(txt && !busy) lido(txt);
+}
+function parse(txt){
+  try{ const u=new URL(txt); const h=new URLSearchParams(u.hash.slice(1)); const c=h.get("c"), n=h.get("n"); if(c&&n) return {codigo:c,nome:n}; }catch(e){}
+  return null;
+}
+function lido(txt){
+  const d=parse(txt);
+  if(!d){ resultado({status:"negado",motivo:"Este QR Code não é um convite do casamento."}); return; }
+  conferir(d.codigo,d.nome);
+}
+async function conferir(codigo,nome){
+  busy=true; if(navigator.vibrate) navigator.vibrate(40);
+  show("res"); $("#res").className="scr on wait";
+  $("#rIc").textContent="⏳"; $("#rSt").textContent="Conferindo…"; $("#rNm").textContent=nome; $("#rFm").textContent=""; $("#rMo").textContent="";
+  try{ resultado(await post({tipo:"entrada",pin:PIN,codigo,nome}), nome); }
+  catch(e){ resultado({status:"erro",motivo:"Sem conexão com a planilha. Confira a internet e tente de novo."}, nome); }
+}
+function resultado(r,nome){
+  busy=true;
+  if(r.status==="pin"){ PIN=""; LS.del("jw_pin"); parar(); show("pin"); $("#pinErr").textContent="A senha mudou. Digite de novo."; busy=false; return; }
+  const ok=r.status==="liberado";
+  $("#res").className="scr on "+(ok?"ok":"no");
+  $("#rIc").textContent= ok?"✓":(r.status==="repetido"?"⚠":"✕");
+  $("#rSt").textContent= ok?"Entrada liberada":(r.status==="repetido"?"Já entrou":"Não liberado");
+  $("#rNm").textContent= r.nome||nome||"";
+  $("#rFm").textContent= r.familia && r.familia!==r.nome ? `Convite: ${r.familia}` : "";
+  $("#rMo").textContent= ok ? (r.hora?`Chegada registrada às ${r.hora}`:"") : (r.motivo||r.erro||"");
+  if(ok){ liberados++; LS.set("jw_cnt",liberados); cnt(); if(LISTA){ const x=LISTA.find(x=>x.n===(r.nome||nome)); if(x) x.e=r.hora||"✓"; } }
+  if(navigator.vibrate) navigator.vibrate(ok?[120]:[250,120,250]);
+  bip(ok);
+  clearTimeout(window._rt); window._rt=setTimeout(proximo, ok?3500:6000);
+}
+let ac=null;
+function bip(ok){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.value= ok?880:220; o.type= ok?"sine":"square"; g.gain.value=.15; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(ok?.18:.45)); }catch(e){} }
+function proximo(){ clearTimeout(window._rt); if(location.hash) history.replaceState(null,"",location.pathname);
+  if(voltarPara==="man"){ voltarPara="scan"; show("man"); busy=false; desenhar(); carregarLista(); return; }
+  show("scan"); setTimeout(()=>{busy=false;},700); camera(); }
+$("#res").onclick=proximo;
+
+/* lista */
+let LISTA=null, carregando=false;
+const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function carregarLista(){
+  if(carregando) return; carregando=true; if(!LISTA) $("#lsum").textContent="Carregando lista…";
+  try{ const r=await post({tipo:"entrada",pin:PIN,lista:true});
+    if(r.status==="pin"){ resultado(r); return; }
+    LISTA=r.itens||[]; desenhar();
+  }catch(e){ $("#lsum").textContent="Sem conexão. Toque em ↻ para tentar de novo."; }
+  finally{ carregando=false; }
+}
+function desenhar(){
+  if(!LISTA) return;
+  const q=nrm($("#busca").value.trim());
+  const f=q?LISTA.filter(x=>nrm(x.n).includes(q)||nrm(x.f).includes(q)||x.c.toLowerCase()===q):LISTA;
+  const conf=LISTA.filter(x=>x.s==="sim").length, ent=LISTA.filter(x=>x.e).length;
+  $("#lsum").textContent=`${conf} confirmados · ${ent} já entraram${q?` · ${f.length} encontrado${f.length!==1?"s":""}`:""}`;
+  $("#nomes").innerHTML=f.slice(0,150).map(x=>{
+    const bd = x.e?`<span class="bd ent">Entrou ${escH(x.e)}</span>` : x.s==="sim"?`<span class="bd sim">Confirmado</span>` : x.s==="nao"?`<span class="bd nao">Não confirmado</span>`:`<span class="bd pend">Não respondeu</span>`;
+    return `<button class="it" data-k="${LISTA.indexOf(x)}"><div><div class="nn">${escH(x.n)}${x.k?" 👶":""}</div><div class="ff">${escH(x.f)} · ${escH(x.c)}</div></div>${bd}</button>`;
+  }).join("") || `<div class="lsum">Ninguém encontrado com esse nome.</div>`;
+}
+$("#nomes").addEventListener("click",e=>{ const b=e.target.closest(".it"); if(!b) return; const x=LISTA[+b.dataset.k];
+  if(x.e && !confirm(`${x.n} já entrou às ${x.e}. Conferir mesmo assim?`)) return;
+  voltarPara="man"; conferir(x.c,x.n); });
+$("#busca").addEventListener("input",desenhar);
+$("#manBtn").onclick=()=>{ parar(); show("man"); $("#busca").value=""; desenhar(); carregarLista(); };
+$("#recar").onclick=carregarLista;
+$("#voltar").onclick=()=>{ voltarPara="scan"; proximo(); };
+
+/* início */
+function iniciar(){
+  cnt();
+  const d=parse(location.href);
+  if(d){ conferir(d.codigo,d.nome); } else { show("scan"); camera(); }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) parar(); else if($("#scan").classList.contains("on")) camera(); });
+if(!API){ show("pin"); $("#pinErr").textContent="Planilha não configurada."; }
+else if(PIN) iniciar(); else { show("pin"); if(parse(location.href)) $("#pinErr").textContent="Este é o leitor da recepção. Convidado: apresente seu convite na entrada 🙂"; }
+</script>
+</body>
+</html>

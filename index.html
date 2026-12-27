@@ -408,6 +408,30 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
 .convites .cv-btn:hover{border-color:#7a1630;background:#fbf6f7}
 .convites .cv-btn span.dl{color:#7a1630;font-size:.85rem;white-space:nowrap}
 .convites .cv-btn[disabled]{opacity:.6;cursor:wait}
+
+.invite-grid.one{grid-template-columns:1fr;gap:26px;max-width:560px;margin:0 auto}
+.me-wrap{display:flex;flex-direction:column;align-items:center}
+.me-stage{position:relative;display:block;width:min(330px,84vw);aspect-ratio:1.42/1;perspective:1200px;cursor:pointer}
+.me-env{position:absolute;inset:0;filter:drop-shadow(0 14px 18px rgba(28,43,90,.18)) drop-shadow(0 2px 3px rgba(28,43,90,.12))}
+.me-back{position:absolute;inset:0;background:linear-gradient(160deg,#E2D6C5,#D9CBB7);border-radius:4px}
+.me-letter{position:absolute;left:6%;right:6%;top:7%;height:84%;background:#FFFDF9;border-radius:3px;z-index:2;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:transform 1s cubic-bezier(.5,0,.2,1) .45s}
+.me-letter img{width:100%;height:auto;display:block}
+.me-pocket{position:absolute;inset:0;z-index:3;pointer-events:none}
+.me-pocket svg,.me-flap svg,.me-seal svg{width:100%;height:100%;display:block}
+.me-flap{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:50% 0;transition:transform .7s cubic-bezier(.4,0,.2,1) .1s, z-index 0s .45s;transform-style:preserve-3d}
+.me-seal{position:absolute;left:50%;top:58%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:6;transition:transform .45s ease,opacity .45s ease}
+.me-seal svg{filter:drop-shadow(0 3px 3px rgba(60,10,20,.35))}
+.me-stage:not(.open):hover .me-seal{transform:translate(-50%,-50%) scale(1.07)}
+.me-wig{animation:mewig 3.5s ease-in-out 1.2s infinite}
+@keyframes mewig{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-2deg)}92%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
+.me-stage.open .me-seal{transform:translate(-50%,-50%) scale(.2) rotate(40deg);opacity:0}
+.me-stage.open .me-flap{transform:rotateX(180deg);z-index:1}
+.me-stage.open .me-letter{transform:translateY(-55%)}
+.me-stage.open .me-wig{animation:none}
+.me-hint{margin-top:18px;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--marsala);animation:mepulse 2.2s ease-in-out infinite}
+@keyframes mepulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.me-wig,.me-hint{animation:none}}
+.inv-art[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -472,14 +496,26 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
       <h2>Convite virtual</h2>
       <div class="divider">♥</div>
     </div>
-    <div class="invite-grid">
-      <figure class="inv-art reveal" id="invArt">
-        <img id="invImg" alt="Convite de casamento de Juliane Costa e Willian Ribeiro">
-        <div class="art-qr" id="artQr" title="Aponte a câmera para abrir o site do casamento"></div>
+    <div class="invite-grid one">
+      <div class="me-wrap reveal">
+        <a class="me-stage" id="meStage" href="convite/" aria-label="Abrir o convite">
+          <div class="me-env me-wig">
+            <div class="me-back"></div>
+            <div class="me-letter"><img src="convite/convite-mini.jpg" alt=""></div>
+            <div class="me-pocket"><svg viewBox="0 0 142 100" preserveAspectRatio="none"><defs><linearGradient id="mgl" x1="0" x2="1"><stop offset="0" stop-color="#E8DDCD"/><stop offset="1" stop-color="#EFE6DA"/></linearGradient><linearGradient id="mgr" x1="1" x2="0"><stop offset="0" stop-color="#E8DDCD"/><stop offset="1" stop-color="#EFE6DA"/></linearGradient><linearGradient id="mgb" y1="1" y2="0" x1="0" x2="0"><stop offset="0" stop-color="#EAE0D2"/><stop offset="1" stop-color="#F3ECE2"/></linearGradient></defs><path d="M0 0 L71 56 L0 100 Z" fill="url(#mgl)"/><path d="M142 0 L71 56 L142 100 Z" fill="url(#mgr)"/><path d="M0 100 L71 50 L142 100 Z" fill="url(#mgb)" stroke="rgba(150,125,95,.25)" stroke-width=".4"/></svg></div>
+            <div class="me-flap"><svg viewBox="0 0 142 58" preserveAspectRatio="none"><defs><linearGradient id="mgf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1E9DE"/><stop offset="1" stop-color="#E6DACA"/></linearGradient></defs><path d="M0 0 L142 0 L75 56 Q71 59 67 56 Z" fill="url(#mgf)" stroke="rgba(150,125,95,.3)" stroke-width=".4"/></svg></div>
+            <div class="me-seal"><svg viewBox="0 0 100 100"><defs><radialGradient id="mwax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#A63A52"/><stop offset=".55" stop-color="#7A1F33"/><stop offset="1" stop-color="#55121F"/></radialGradient><radialGradient id="mwax2" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#7A1F33"/><stop offset="1" stop-color="#5E1626"/></radialGradient></defs><path d="M50 3 C60 2 66 7 74 9 C83 12 88 18 92 27 C97 36 96 44 97 52 C98 62 93 69 88 77 C82 86 74 90 64 94 C55 98 46 97 37 95 C27 93 19 88 12 80 C6 72 3 63 3 53 C3 43 5 34 11 25 C17 16 25 10 34 6 C40 4 45 3 50 3 Z" fill="url(#mwax)"/><circle cx="50" cy="50" r="33" fill="url(#mwax2)" stroke="#4A0F1B" stroke-opacity=".45" stroke-width="1.2"/><circle cx="50" cy="50" r="29" fill="none" stroke="#C99AA4" stroke-opacity=".35" stroke-width=".8"/><text x="50" y="60" text-anchor="middle" font-family="Great Vibes, cursive" font-size="30" fill="#E8C9A0" fill-opacity=".92" stroke="#4A0F1B" stroke-opacity=".35" stroke-width=".5">J&amp;W</text><ellipse cx="36" cy="28" rx="12" ry="5" fill="#fff" opacity=".12" transform="rotate(-30 36 28)"/></svg></div>
+          </div>
+        </a>
+        <div class="me-hint">Toque na carta para abrir o convite</div>
+      </div>
+      <figure class="inv-art" id="invArt" hidden>
+        <img id="invImg" alt="">
+        <div class="art-qr" id="artQr"></div>
       </figure>
       <div class="inv-side reveal">
         <h3 class="inv-h">Com muito carinho, convidamos você</h3>
-        <p class="inv-p">Este é o nosso convite. Ele também chega até você pelo WhatsApp.</p>
+        <p class="inv-p">Este é o mesmo convite que chega até você pelo WhatsApp. Quer ver de novo? É só tocar na carta.</p>
         <div class="inv-tip">
           <span class="inv-tip-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span>
           <p>Aponte a câmera do celular para o <b>QR code</b> do convite e você abre este site, onde pode confirmar presença e ver a lista de presentes.</p>
@@ -1445,6 +1481,20 @@ fillBasics(); tick(); renderStory(); renderVenues(); renderGallery(); renderGift
 if(closed()) show("#rsvpClosed");
 const code = params.get("convite");
 if(code){ $("#code").value = code.toUpperCase(); find(code,true); }
+})();
+</script>
+<script>
+/* carta do convite: abre e leva para a animação completa */
+(function(){
+  const st=document.getElementById("meStage"); if(!st) return;
+  const cod=new URLSearchParams(location.search).get("convite");
+  if(cod) st.href="convite/?convite="+encodeURIComponent(cod);
+  st.addEventListener("click",e=>{
+    if(e.metaKey||e.ctrlKey) return;
+    e.preventDefault(); if(st.classList.contains("open")) return;
+    st.classList.add("open"); setTimeout(()=>{ location.href=st.href; },1300);
+  });
+  window.addEventListener("pageshow",()=>st.classList.remove("open"));
 })();
 </script>
 </body>

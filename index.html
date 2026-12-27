@@ -1312,22 +1312,34 @@ let _jspdfP=null;
 function loadJsPDF(){ if(window.jspdf) return Promise.resolve(); if(_jspdfP) return _jspdfP;
   _jspdfP=new Promise((ok,ko)=>{ const t=document.createElement("script"); t.src="jspdf.min.js"; t.onload=ok; t.onerror=()=>{_jspdfP=null;ko();}; document.head.appendChild(t); }); return _jspdfP; }
 function loadImg(src){ return new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=src; }); }
+function qrCanvas(text,size){
+  const d=document.createElement("div"); d.style.cssText="position:fixed;left:-9999px;top:0"; document.body.appendChild(d);
+  new QRCode(d,{text,width:size,height:size,colorDark:"#1C2B5A",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M});
+  const c=d.querySelector("canvas"); d.remove(); return c;
+}
+function linkEntrada(codigo,nome){ return `https://julianeewillian.com.br/entrada/#c=${encodeURIComponent(codigo)}&n=${encodeURIComponent(nome)}`; }
 async function cartaoCanvas(nome,codigo){
   try{ await document.fonts.load('64px "Great Vibes"'); await document.fonts.load('600 40px "Cormorant Garamond"'); await document.fonts.load('500 26px Jost'); }catch(e){}
   const art=await loadImg("imagens/convite-individual.jpg");
-  const W=1536, A=1024, B=300, c=document.createElement("canvas"); c.width=W; c.height=A+B;
+  const W=1536, A=1024, B=380, c=document.createElement("canvas"); c.width=W; c.height=A+B;
   const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,W,A+B); x.drawImage(art,0,0,W,A);
-  const navy="#1f2b57", wine="#7a1630";
-  x.strokeStyle="rgba(122,22,48,.35)"; x.lineWidth=2; x.beginPath(); x.moveTo(380,A+18); x.lineTo(W-380,A+18); x.stroke();
+  const navy="#1f2b57", wine="#7a1630", Q=300, qx=W-90-Q, qy=A+(B-Q)/2-6, cx=(90+qx-60)/2, maxW=qx-60-150;
+  x.strokeStyle="rgba(122,22,48,.35)"; x.lineWidth=2; x.beginPath(); x.moveTo(120,A+14); x.lineTo(W-120,A+14); x.stroke();
   x.textAlign="center"; x.textBaseline="alphabetic";
   x.fillStyle=wine; x.font='500 26px Jost, sans-serif'; if("letterSpacing" in x) x.letterSpacing="6px";
-  x.fillText("CONVIDADO(A)",W/2,A+72); if("letterSpacing" in x) x.letterSpacing="0px";
-  let fs=96; x.font=`${fs}px "Great Vibes", cursive`;
-  while(x.measureText(nome).width>W-240 && fs>48){ fs-=4; x.font=`${fs}px "Great Vibes", cursive`; }
-  x.fillStyle=navy; x.fillText(nome,W/2,A+175);
-  x.fillStyle="rgba(31,43,87,.75)"; x.font='600 30px "Cormorant Garamond", serif';
-  const loc=(C.recepcao&&C.recepcao.nome)?C.recepcao.nome:"";
-  x.fillText(`${loc?loc+" · ":""}Código ${codigo}`,W/2,A+240);
+  x.fillText("CONVIDADO(A)",cx,A+78); if("letterSpacing" in x) x.letterSpacing="0px";
+  let fs=100; x.font=`${fs}px "Great Vibes", cursive`;
+  while(x.measureText(nome).width>maxW && fs>48){ fs-=4; x.font=`${fs}px "Great Vibes", cursive`; }
+  x.fillStyle=navy; x.fillText(nome,cx,A+182);
+  const R=C.recepcao||{};
+  const fit=(t,f,max)=>{ let z=f; x.font=`600 ${z}px "Cormorant Garamond", serif`; while(x.measureText(t).width>max && z>18){ z-=2; x.font=`600 ${z}px "Cormorant Garamond", serif`; } };
+  x.fillStyle=wine; fit(`Recepção: ${R.nome||""}${R.horario?" · "+R.horario:""}`,34,maxW); x.fillText(`Recepção: ${R.nome||""}${R.horario?" · "+R.horario:""}`,cx,A+250);
+  x.fillStyle="rgba(31,43,87,.85)"; fit(R.endereco||"",30,maxW); x.fillText(R.endereco||"",cx,A+292);
+  x.fillStyle="rgba(31,43,87,.6)"; x.font='500 22px Jost, sans-serif'; if("letterSpacing" in x) x.letterSpacing="3px";
+  x.fillText(`CÓDIGO ${codigo}`,cx,A+340); if("letterSpacing" in x) x.letterSpacing="0px";
+  try{ const q=qrCanvas(linkEntrada(codigo,nome),Q); x.drawImage(q,qx,qy,Q,Q);
+    x.fillStyle="rgba(31,43,87,.6)"; x.font='500 18px Jost, sans-serif'; x.fillText("Apresente na entrada",qx+Q/2,qy+Q+26);
+  }catch(e){}
   x.strokeStyle="rgba(31,43,87,.12)"; x.lineWidth=3; x.strokeRect(1.5,1.5,W-3,A+B-3);
   return c;
 }

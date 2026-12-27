@@ -432,6 +432,23 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
 @keyframes mepulse{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.me-wig,.me-hint{animation:none}}
 .inv-art[hidden]{display:none!important}
+
+.gift-more{display:none;margin:22px auto 0;text-align:center}
+@media (max-width:600px){
+  .gifts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gift{padding:14px 10px 12px;border-radius:14px}
+  .gift .gphoto{margin:-14px -10px 10px;aspect-ratio:1/1}
+  .gift .scene{width:96px;height:80px;transform:scale(.8);margin:-4px auto 4px}
+  .gift .gcat{font-size:.55rem;letter-spacing:.1em;margin-bottom:4px}
+  .gift h3{font-size:1rem;line-height:1.2}
+  .gift p{font-size:.74rem;line-height:1.35;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .gift .price{font-size:1.2rem;margin-bottom:8px}
+  .gift .btn.sm{padding:9px 6px;font-size:.66rem;letter-spacing:.12em;width:100%}
+  .gift .last-one{font-size:.55rem;padding:2px 6px;margin:-2px auto 8px}
+  .gift.free input{font-size:1rem;padding:6px;margin-bottom:8px}
+  .gifts.collapsed > .gift:nth-child(n+13){display:none}
+  .gift-more.on{display:block}
+}
 </style>
 </head>
 <body>
@@ -658,7 +675,8 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
     <div class="gift-tools band-tools reveal" id="giftBands" aria-label="Filtrar por valor">
       <button class="chip on" data-b="all">Qualquer valor</button>
     </div>
-    <div class="gifts" id="gifts"></div>
+    <div class="gifts collapsed" id="gifts"></div>
+    <div class="gift-more" id="giftMore"><button type="button" class="btn ghost" id="giftMoreBtn">Ver mais presentes</button></div>
     <div class="secure-note reveal">
       <span class="lk">🔒</span>
       <div><b>Pagamento seguro.</b> No Pix, você paga pelo aplicativo do seu próprio banco e o valor vai direto para a conta dos noivos. No cartão, você é levado para a página protegida de uma empresa de pagamentos certificada — este site nunca vê nem armazena os dados do seu cartão.</div>
@@ -1092,7 +1110,12 @@ function renderGifts(){
       <button class="btn sm" data-gift="__livre">Presentear</button>
     </article>`;
   $("#gifts").innerHTML = html || `<div class="empty" style="grid-column:1/-1">Nenhum presente com esses filtros.</div>`;
+  const tot=$("#gifts").querySelectorAll(":scope > .gift").length;
+  $("#gifts").classList.add("collapsed");
+  $("#giftMore").classList.toggle("on", tot>12);
+  $("#giftMoreBtn").textContent=`Ver mais presentes (${tot-12})`;
 }
+$("#giftMoreBtn").addEventListener("click",()=>{ $("#gifts").classList.remove("collapsed"); $("#giftMore").classList.remove("on"); });
 (function(){ const cats=C.categoriasPresentes||{}; $("#giftFilters").insertAdjacentHTML("beforeend", Object.keys(cats).filter(k=>C.presentes.some(g=>g.cat===k)).map(k=>`<button class="chip" data-f="${esc(k)}">${esc(cats[k])}</button>`).join("")); })();
 $("#giftBands").insertAdjacentHTML("beforeend",(C.faixasPresentes||[]).map((f,i)=>`<button class="chip" data-b="${i}">${esc(f.nome)}</button>`).join(""));
 $("#giftBands").addEventListener("click",e=>{

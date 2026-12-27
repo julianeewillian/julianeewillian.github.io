@@ -162,7 +162,7 @@ function resultado(r,nome){
   $("#rSt").textContent= ok?"Entrada liberada":(r.status==="repetido"?"Já entrou":"Não liberado");
   $("#rNm").textContent= r.nome||nome||"";
   $("#rFm").textContent= r.familia && r.familia!==r.nome ? `Convite: ${r.familia}` : "";
-  $("#rMo").textContent= ok ? (r.hora?`Chegada registrada às ${r.hora}`:"") : (r.motivo||r.erro||"");
+  $("#rMo").textContent= ok ? [r.hora?`Chegada registrada às ${r.hora}`:"", r.obs||""].filter(Boolean).join(" · ") : (r.motivo||r.erro||"");
   if(ok){ liberados++; LS.set("jw_cnt",liberados); cnt(); if(LISTA){ const x=LISTA.find(x=>x.n===(r.nome||nome)); if(x) x.e=r.hora||"✓"; } }
   if(navigator.vibrate) navigator.vibrate(ok?[120]:[250,120,250]);
   bip(ok);

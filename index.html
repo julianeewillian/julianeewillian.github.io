@@ -539,8 +539,76 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
 </section>
 <div id="lightbox"><button aria-label="Fechar">×</button><img alt=""></div>
 
+<!-- ============ RSVP ============ -->
+<section id="rsvp">
+  <div class="wrap narrow">
+    <div class="sec-head reveal">
+      <p class="eyebrow">RSVP</p>
+      <h2>Confirme sua presença</h2>
+      <div class="divider">♥</div>
+    </div>
+    <p class="deadline reveal" id="deadlineTxt"></p>
+    <div class="card reveal">
+      <!-- passo 1 -->
+      <div id="rsvpStep1">
+        <p class="small" style="text-align:center">Digite o <b>código do seu convite</b>. Ele está no convite que você recebeu (ou já vem preenchido pelo link personalizado).</p>
+        <label for="code">Código do convite</label>
+        <input type="text" id="code" class="code-input" maxlength="12" autocomplete="off" placeholder="EX: AB12CD">
+        <button class="btn" id="findBtn" style="width:100%;margin-top:18px">Buscar meu convite</button>
+        <div class="msg" id="findMsg"></div>
+      </div>
+      <!-- passo 2 -->
+      <form id="rsvpStep2" class="hidden" autocomplete="on">
+        <div class="rsvp-hello">
+          <h3 id="helloName"></h3>
+          <p id="helloSub"></p>
+          <span class="pill" id="helloPill"></span>
+        </div>
+        <div class="msg info" id="prevAnswer"></div>
+        <div class="convites" id="convitesPrev"></div>
+        <label id="qLabel">Você irá ao casamento?</label>
+        <div class="choice">
+          <button type="button" data-v="Sim"><span class="e">🥂</span><span id="yesTxt">Sim, estarei lá!</span></button>
+          <button type="button" data-v="Não"><span class="e">💌</span><span id="noTxt">Infelizmente não poderei</span></button>
+        </div>
+        <div id="yesBlock" class="hidden">
+          <div id="peopleBlock">
+            <label>Quem vai? <span class="lbl-hint">desmarque quem não puder ir e indique as crianças com menos de 8 anos</span></label>
+            <div class="people" id="people"></div>
+          </div>
+        </div>
+        <label for="phone">Seu WhatsApp</label>
+        <input type="tel" id="phone" maxlength="20" placeholder="(31) 9 9999-9999" autocomplete="tel">
+        <label for="note">Recado para os noivos (opcional)</label>
+        <textarea id="note" maxlength="600"></textarea>
+        <button type="submit" class="btn" id="sendBtn" style="width:100%;margin-top:22px">Enviar confirmação</button>
+        <div class="msg" id="sendMsg"></div>
+        <div style="text-align:center"><button type="button" class="linkbtn" id="backBtn">← usar outro código</button></div>
+      </form>
+      <!-- passo 3 -->
+      <div id="rsvpStep3" class="hidden success">
+        <div class="big" id="sIcon">🎉</div>
+        <h3 id="sTitle"></h3>
+        <p id="sText"></p>
+        <div class="convites" id="convites3"></div>
+        <div class="btn-row" style="margin-top:20px">
+          <a class="btn gold sm" id="gcal2" target="_blank" rel="noopener">＋ Salvar na agenda</a>
+          <a class="btn ghost sm" href="#presentes">Ver lista de presentes</a>
+        </div>
+        <button class="linkbtn" id="editBtn">Alterar minha resposta</button>
+      </div>
+      <!-- encerrado -->
+      <div id="rsvpClosed" class="hidden success">
+        <div class="big">⏳</div>
+        <h3>RSVP encerrado</h3>
+        <p>O prazo para confirmação terminou. Se precisar falar com a gente, chame no WhatsApp.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PRESENTES ============ -->
-<section id="presentes">
+<section id="presentes" class="alt">
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">Com carinho</p>
@@ -622,74 +690,6 @@ footer .tiny{font-size:.7rem;opacity:.55;margin-top:30px;letter-spacing:.1em}
     </div>
   </div>
 </div>
-
-<!-- ============ RSVP ============ -->
-<section id="rsvp" class="alt">
-  <div class="wrap narrow">
-    <div class="sec-head reveal">
-      <p class="eyebrow">RSVP</p>
-      <h2>Confirme sua presença</h2>
-      <div class="divider">♥</div>
-    </div>
-    <p class="deadline reveal" id="deadlineTxt"></p>
-    <div class="card reveal">
-      <!-- passo 1 -->
-      <div id="rsvpStep1">
-        <p class="small" style="text-align:center">Digite o <b>código do seu convite</b>. Ele está no convite que você recebeu (ou já vem preenchido pelo link personalizado).</p>
-        <label for="code">Código do convite</label>
-        <input type="text" id="code" class="code-input" maxlength="12" autocomplete="off" placeholder="EX: AB12CD">
-        <button class="btn" id="findBtn" style="width:100%;margin-top:18px">Buscar meu convite</button>
-        <div class="msg" id="findMsg"></div>
-      </div>
-      <!-- passo 2 -->
-      <form id="rsvpStep2" class="hidden" autocomplete="on">
-        <div class="rsvp-hello">
-          <h3 id="helloName"></h3>
-          <p id="helloSub"></p>
-          <span class="pill" id="helloPill"></span>
-        </div>
-        <div class="msg info" id="prevAnswer"></div>
-        <div class="convites" id="convitesPrev"></div>
-        <label id="qLabel">Você irá ao casamento?</label>
-        <div class="choice">
-          <button type="button" data-v="Sim"><span class="e">🥂</span><span id="yesTxt">Sim, estarei lá!</span></button>
-          <button type="button" data-v="Não"><span class="e">💌</span><span id="noTxt">Infelizmente não poderei</span></button>
-        </div>
-        <div id="yesBlock" class="hidden">
-          <div id="peopleBlock">
-            <label>Quem vai? <span class="lbl-hint">desmarque quem não puder ir e indique as crianças com menos de 8 anos</span></label>
-            <div class="people" id="people"></div>
-          </div>
-        </div>
-        <label for="phone">Seu WhatsApp</label>
-        <input type="tel" id="phone" maxlength="20" placeholder="(31) 9 9999-9999" autocomplete="tel">
-        <label for="note">Recado para os noivos (opcional)</label>
-        <textarea id="note" maxlength="600"></textarea>
-        <button type="submit" class="btn" id="sendBtn" style="width:100%;margin-top:22px">Enviar confirmação</button>
-        <div class="msg" id="sendMsg"></div>
-        <div style="text-align:center"><button type="button" class="linkbtn" id="backBtn">← usar outro código</button></div>
-      </form>
-      <!-- passo 3 -->
-      <div id="rsvpStep3" class="hidden success">
-        <div class="big" id="sIcon">🎉</div>
-        <h3 id="sTitle"></h3>
-        <p id="sText"></p>
-        <div class="convites" id="convites3"></div>
-        <div class="btn-row" style="margin-top:20px">
-          <a class="btn gold sm" id="gcal2" target="_blank" rel="noopener">＋ Salvar na agenda</a>
-          <a class="btn ghost sm" href="#presentes">Ver lista de presentes</a>
-        </div>
-        <button class="linkbtn" id="editBtn">Alterar minha resposta</button>
-      </div>
-      <!-- encerrado -->
-      <div id="rsvpClosed" class="hidden success">
-        <div class="big">⏳</div>
-        <h3>RSVP encerrado</h3>
-        <p>O prazo para confirmação terminou. Se precisar falar com a gente, chame no WhatsApp.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- ============ RECADOS ============ -->
 <section id="recados">
